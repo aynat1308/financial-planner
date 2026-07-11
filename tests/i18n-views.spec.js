@@ -21,3 +21,18 @@ test('Incomes view translates to Hebrew', async ({ page }) => {
   await expect(page.getByText('קצבאות', { exact: true })).toBeVisible(); // Allowances
   await expect(page.getByText('הכנסות לאורך זמן')).toBeVisible();  // Incomes Over Time
 });
+
+test('Debts view translates to Hebrew', async ({ page }) => {
+  // Seed a loan so the Debt Payoff Timeline section renders
+  await page.goto('/index.html');
+  await page.evaluate(() => {
+    localStorage.setItem('financial-planner-data', JSON.stringify({
+      loans: [{ id: 1, name: 'Test Loan', balance: 50000, interestRate: 4, remainingMonths: 60, monthlyPayment: 920 }],
+    }));
+  });
+  await open(page, 'Debts');
+  await toHebrew(page);
+  await expect(page.getByText('הלוואות', { exact: true })).toBeVisible();   // Loans
+  await expect(page.getByText('משכנתאות', { exact: true })).toBeVisible();  // Mortgages
+  await expect(page.getByText('ציר זמן לסילוק חוב')).toBeVisible();          // Debt Payoff Timeline
+});

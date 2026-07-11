@@ -208,6 +208,26 @@ const translations = {
     'incomes.addSalary': '+ Add Salary',
     'incomes.addAllowance': '+ Add Allowance',
     'incomes.laborIncome': 'Labor Income',
+    // debts view keys
+    'debts.loans': 'Loans',
+    'debts.mortgages': 'Mortgages',
+    'debts.property': 'Property',
+    'debts.timeline': 'Debt Payoff Timeline',
+    'debts.currentBalance': 'Current Balance (₪)',
+    'debts.interestRate': 'Interest Rate (%)',
+    'debts.monthlyPayment': 'Monthly Payment (₪)',
+    'debts.remainingMonths': 'Remaining (months)',
+    'debts.totalLoanBalance': 'Total Loan Balance',
+    'debts.totalMortgageBalance': 'Total Mortgage Balance',
+    'debts.addLoan': '+ Add Loan',
+    'debts.addMortgage': '+ Add Mortgage',
+    'debts.noLoansYet': 'No loans added yet',
+    'debts.noMortgagesYet': 'No mortgages added yet',
+    'debts.annualPayments': 'Annual Payments:',
+    'debts.remainingBalance': 'Remaining Balance:',
+    'debts.mortgagePayments': 'Mortgage Payments',
+    'debts.loanPayments': 'Loan Payments',
+    'debts.totalBalance': 'Total Balance',
   },
   he: {
     'nav.expenses': 'הוצאות',
@@ -243,6 +263,26 @@ const translations = {
     'incomes.addSalary': '+ הוסף משכורת',
     'incomes.addAllowance': '+ הוסף קצבה',
     'incomes.laborIncome': 'הכנסת עבודה',
+    // debts view keys
+    'debts.loans': 'הלוואות',
+    'debts.mortgages': 'משכנתאות',
+    'debts.property': 'נכס',
+    'debts.timeline': 'ציר זמן לסילוק חוב',
+    'debts.currentBalance': 'יתרה נוכחית (₪)',
+    'debts.interestRate': 'שיעור ריבית (%)',
+    'debts.monthlyPayment': 'תשלום חודשי (₪)',
+    'debts.remainingMonths': 'נותרו (חודשים)',
+    'debts.totalLoanBalance': 'סך יתרת הלוואות',
+    'debts.totalMortgageBalance': 'סך יתרת משכנתאות',
+    'debts.addLoan': '+ הוסף הלוואה',
+    'debts.addMortgage': '+ הוסף משכנתא',
+    'debts.noLoansYet': 'לא נוספו הלוואות עדיין',
+    'debts.noMortgagesYet': 'לא נוספו משכנתאות עדיין',
+    'debts.annualPayments': 'תשלומים שנתיים:',
+    'debts.remainingBalance': 'יתרה שנותרה:',
+    'debts.mortgagePayments': 'תשלומי משכנתא',
+    'debts.loanPayments': 'תשלומי הלוואה',
+    'debts.totalBalance': 'יתרה כוללת',
   },
 };
 
@@ -1514,22 +1554,22 @@ function FinancialPlanner() {
         {/* Loans */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-semibold text-gray-800">Loans</h3>
+            <h3 className="text-xl font-semibold text-gray-800">{t('debts.loans')}</h3>
             <button
               onClick={addLoan}
               className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
             >
-              + Add Loan
+              {t('debts.addLoan')}
             </button>
           </div>
 
           {/* Header */}
           <div className="grid grid-cols-12 gap-3 px-3 pb-2 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
-            <div className="col-span-3">Name</div>
-            <div className="col-span-2 text-right">Current Balance (₪)</div>
-            <div className="col-span-2 text-right">Interest Rate (%)</div>
-            <div className="col-span-2 text-right">Remaining (months)</div>
-            <div className="col-span-2 text-right">Monthly Payment (₪)</div>
+            <div className="col-span-3">{t('common.name')}</div>
+            <div className="col-span-2 text-right">{t('debts.currentBalance')}</div>
+            <div className="col-span-2 text-right">{t('debts.interestRate')}</div>
+            <div className="col-span-2 text-right">{t('debts.remainingMonths')}</div>
+            <div className="col-span-2 text-right">{t('debts.monthlyPayment')}</div>
             <div className="col-span-1"></div>
           </div>
 
@@ -1548,14 +1588,14 @@ function FinancialPlanner() {
 
           {loans.length === 0 && (
             <div className="text-center py-8 text-gray-400">
-              No loans added yet
+              {t('debts.noLoansYet')}
             </div>
           )}
 
           {loans.length > 0 && (
             <div className="mt-4 pt-3 border-t border-gray-200 px-3">
               <div className="flex justify-between items-center">
-                <span className="font-bold text-gray-800">Total Loan Balance</span>
+                <span className="font-bold text-gray-800">{t('debts.totalLoanBalance')}</span>
                 <span className="text-lg font-bold text-red-700">
                   ₪{loans.reduce((sum, l) => sum + l.balance, 0).toLocaleString()}
                 </span>
@@ -1567,22 +1607,22 @@ function FinancialPlanner() {
         {/* Mortgages */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-semibold text-gray-800">Mortgages</h3>
+            <h3 className="text-xl font-semibold text-gray-800">{t('debts.mortgages')}</h3>
             <button
               onClick={addMortgage}
               className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
             >
-              + Add Mortgage
+              {t('debts.addMortgage')}
             </button>
           </div>
 
           {/* Header */}
           <div className="grid grid-cols-12 gap-3 px-3 pb-2 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
-            <div className="col-span-3">Property</div>
-            <div className="col-span-2 text-right">Current Balance (₪)</div>
-            <div className="col-span-2 text-right">Interest Rate (%)</div>
-            <div className="col-span-2 text-right">Remaining (months)</div>
-            <div className="col-span-2 text-right">Monthly Payment (₪)</div>
+            <div className="col-span-3">{t('debts.property')}</div>
+            <div className="col-span-2 text-right">{t('debts.currentBalance')}</div>
+            <div className="col-span-2 text-right">{t('debts.interestRate')}</div>
+            <div className="col-span-2 text-right">{t('debts.remainingMonths')}</div>
+            <div className="col-span-2 text-right">{t('debts.monthlyPayment')}</div>
             <div className="col-span-1"></div>
           </div>
 
@@ -1601,14 +1641,14 @@ function FinancialPlanner() {
 
           {mortgages.length === 0 && (
             <div className="text-center py-8 text-gray-400">
-              No mortgages added yet
+              {t('debts.noMortgagesYet')}
             </div>
           )}
 
           {mortgages.length > 0 && (
             <div className="mt-4 pt-3 border-t border-gray-200 px-3">
               <div className="flex justify-between items-center">
-                <span className="font-bold text-gray-800">Total Mortgage Balance</span>
+                <span className="font-bold text-gray-800">{t('debts.totalMortgageBalance')}</span>
                 <span className="text-lg font-bold text-orange-700">
                   ₪{mortgages.reduce((sum, m) => sum + m.balance, 0).toLocaleString()}
                 </span>
@@ -1620,7 +1660,7 @@ function FinancialPlanner() {
         {/* Debt Payoff Timeline Chart */}
         {(loans.length > 0 || mortgages.length > 0) && (
           <div className="bg-white p-6 rounded-lg border border-gray-200">
-            <h3 className="text-xl font-semibold mb-4 text-gray-800">Debt Payoff Timeline</h3>
+            <h3 className="text-xl font-semibold mb-4 text-gray-800">{t('debts.timeline')}</h3>
             
             <ResponsiveContainer width="100%" height={400}>
               <ComposedChart data={debtTimelineData}>
@@ -1641,42 +1681,42 @@ function FinancialPlanner() {
                         
                         {/* Annual Payments */}
                         <div className="mb-2 pb-2 border-b border-gray-200">
-                          <p className="text-xs text-gray-600 mb-1">Annual Payments:</p>
+                          <p className="text-xs text-gray-600 mb-1">{t('debts.annualPayments')}</p>
                           {data.mortgagePayments > 0 && (
                             <div className="flex justify-between gap-4">
-                              <span className="text-sm text-gray-700">Mortgages:</span>
+                              <span className="text-sm text-gray-700">{t('debts.mortgages')}:</span>
                               <span className="text-sm font-bold text-orange-700">{formatCurrency(data.mortgagePayments)}</span>
                             </div>
                           )}
                           {data.loanPayments > 0 && (
                             <div className="flex justify-between gap-4">
-                              <span className="text-sm text-gray-700">Loans:</span>
+                              <span className="text-sm text-gray-700">{t('debts.loans')}:</span>
                               <span className="text-sm font-bold text-red-700">{formatCurrency(data.loanPayments)}</span>
                             </div>
                           )}
                           <div className="flex justify-between gap-4 mt-1 pt-1 border-t border-gray-100">
-                            <span className="text-sm font-bold text-gray-900">Total:</span>
+                            <span className="text-sm font-bold text-gray-900">{t('common.total')}:</span>
                             <span className="text-sm font-bold text-gray-900">{formatCurrency(data.totalPayments)}</span>
                           </div>
                         </div>
-                        
+
                         {/* Remaining Balance */}
                         <div>
-                          <p className="text-xs text-gray-600 mb-1">Remaining Balance:</p>
+                          <p className="text-xs text-gray-600 mb-1">{t('debts.remainingBalance')}</p>
                           {data.mortgageBalance > 0 && (
                             <div className="flex justify-between gap-4">
-                              <span className="text-sm text-gray-700">Mortgages:</span>
+                              <span className="text-sm text-gray-700">{t('debts.mortgages')}:</span>
                               <span className="text-sm font-bold text-orange-700">{formatCurrency(data.mortgageBalance)}</span>
                             </div>
                           )}
                           {data.loanBalance > 0 && (
                             <div className="flex justify-between gap-4">
-                              <span className="text-sm text-gray-700">Loans:</span>
+                              <span className="text-sm text-gray-700">{t('debts.loans')}:</span>
                               <span className="text-sm font-bold text-red-700">{formatCurrency(data.loanBalance)}</span>
                             </div>
                           )}
                           <div className="flex justify-between gap-4 mt-1 pt-1 border-t border-gray-100">
-                            <span className="text-sm font-bold text-gray-900">Total:</span>
+                            <span className="text-sm font-bold text-gray-900">{t('common.total')}:</span>
                             <span className="text-sm font-bold text-blue-900">{formatCurrency(data.totalBalance)}</span>
                           </div>
                         </div>
@@ -1693,7 +1733,7 @@ function FinancialPlanner() {
                     dataKey="mortgagePayments"
                     stackId="payments"
                     fill="#f97316"
-                    name="Mortgage Payments"
+                    name={t('debts.mortgagePayments')}
                   />
                 )}
                 {loans.length > 0 && (
@@ -1702,10 +1742,10 @@ function FinancialPlanner() {
                     dataKey="loanPayments"
                     stackId="payments"
                     fill="#ef4444"
-                    name="Loan Payments"
+                    name={t('debts.loanPayments')}
                   />
                 )}
-                
+
                 {/* Line for Total Remaining Balance */}
                 <Line
                   yAxisId="right"
@@ -1714,7 +1754,7 @@ function FinancialPlanner() {
                   stroke="#2563eb"
                   strokeWidth={3}
                   dot={{ fill: '#2563eb', r: 4 }}
-                  name="Total Balance"
+                  name={t('debts.totalBalance')}
                 />
               </ComposedChart>
             </ResponsiveContainer>
