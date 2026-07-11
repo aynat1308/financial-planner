@@ -238,8 +238,19 @@ const translations = {
     'assets.withdrawLimit': 'Withdraw Limit (%)',
     'assets.access': 'Access',
     'assets.addAsset': '+ Add Asset',
-    'assets.annualAmount': 'Annual Amount',
     'assets.profitLockedHint': 'Set a tax rate above 0 to edit profit',
+    // expenses view keys
+    'expenses.baseExpenses': 'Base Expenses',
+    'expenses.category': 'Category',
+    'expenses.overTime': 'Expenses Over Time',
+    'expenses.addCategory': '+ Add Category',
+    'expenses.percentOfTotal': '% of Total',
+    'expenses.deleteCategory': 'Delete category',
+    'expenses.year': 'Year:',
+    'expenses.monthlyAmount': 'Monthly Amount',
+    'expenses.editPrefix': 'Edit',
+    'expenses.resetToBase': 'Reset to Base',
+    'expenses.annualAmount': 'Annual Amount',
   },
   he: {
     'nav.expenses': 'הוצאות',
@@ -305,8 +316,19 @@ const translations = {
     'assets.withdrawLimit': 'מגבלת משיכה (%)',
     'assets.access': 'גישה',
     'assets.addAsset': '+ הוסף נכס',
-    'assets.annualAmount': 'סכום שנתי',
     'assets.profitLockedHint': 'הגדר שיעור מס מעל 0 כדי לערוך את הרווח',
+    // expenses view keys
+    'expenses.baseExpenses': 'הוצאות בסיס',
+    'expenses.category': 'קטגוריה',
+    'expenses.overTime': 'הוצאות לאורך זמן',
+    'expenses.addCategory': '+ הוסף קטגוריה',
+    'expenses.percentOfTotal': '% מהסך הכל',
+    'expenses.deleteCategory': 'מחק קטגוריה',
+    'expenses.year': 'שנה:',
+    'expenses.monthlyAmount': 'סכום חודשי',
+    'expenses.editPrefix': 'ערוך',
+    'expenses.resetToBase': 'אפס לברירת מחדל',
+    'expenses.annualAmount': 'סכום שנתי',
   },
 };
 
@@ -3352,7 +3374,7 @@ function FinancialPlanner() {
         <div className="bg-white p-6 rounded-lg shadow-2xl border-2 border-blue-500 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-xl font-bold text-gray-900">
-              Edit {editPopup.categoryName}
+              {t('expenses.editPrefix')} {editPopup.categoryName}
             </h3>
             <button
               onClick={() => setEditPopup(null)}
@@ -3363,13 +3385,13 @@ function FinancialPlanner() {
           </div>
           
           <div className="mb-4 text-sm text-gray-600">
-            Year: <span className="font-semibold text-gray-900">{editPopup.year}</span>
+            {t('expenses.year')} <span className="font-semibold text-gray-900">{editPopup.year}</span>
           </div>
           
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Monthly Amount
+                {t('expenses.monthlyAmount')}
               </label>
               <div className="flex items-center gap-3">
                 <input
@@ -3396,14 +3418,14 @@ function FinancialPlanner() {
                   autoFocus
                   className="flex-1 px-4 py-3 text-lg font-semibold border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
-                <span className="text-gray-600 font-medium">₪/mo</span>
+                <span className="text-gray-600 font-medium">₪{t('common.perMonth')}</span>
               </div>
             </div>
-            
+
             <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="text-sm text-gray-600 mb-1">Annual Amount</div>
+              <div className="text-sm text-gray-600 mb-1">{t('expenses.annualAmount')}</div>
               <div className="text-2xl font-bold text-gray-900">
-                {formatCurrency((parseInt(localValue) || 0) * 12)}<span className="text-sm text-gray-600 font-normal">/yr</span>
+                {formatCurrency((parseInt(localValue) || 0) * 12)}<span className="text-sm text-gray-600 font-normal">{t('common.perYear')}</span>
               </div>
             </div>
             
@@ -3425,9 +3447,9 @@ function FinancialPlanner() {
                 }}
                 className="flex-1 px-4 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
               >
-                Save
+                {t('common.save')}
               </button>
-              
+
               {override && (
                 <button
                   onClick={() => {
@@ -3440,15 +3462,15 @@ function FinancialPlanner() {
                   }}
                   className="px-4 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300 transition-colors"
                 >
-                  Reset to Base
+                  {t('expenses.resetToBase')}
                 </button>
               )}
-              
+
               <button
                 onClick={() => setEditPopup(null)}
                 className="px-4 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300 transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -3490,22 +3512,22 @@ function FinancialPlanner() {
         {/* Expense Categories Table - Full Width */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-semibold text-gray-800">Base Expenses</h3>
+            <h3 className="text-xl font-semibold text-gray-800">{t('expenses.baseExpenses')}</h3>
             <button
               onClick={addExpense}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              + Add Category
+              {t('expenses.addCategory')}
             </button>
           </div>
           
           {/* Header Row */}
           <div className="grid grid-cols-12 gap-3 px-3 pb-2 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
-            <div className="col-span-3">Category</div>
-            <div className="col-span-2 text-center">Monthly</div>
-            <div className="col-span-2 text-center">Annual</div>
-            <div className="col-span-2 text-center">Growth Rate</div>
-            <div className="col-span-2 text-center">% of Total</div>
+            <div className="col-span-3">{t('expenses.category')}</div>
+            <div className="col-span-2 text-center">{t('common.monthly')}</div>
+            <div className="col-span-2 text-center">{t('common.annual')}</div>
+            <div className="col-span-2 text-center">{t('common.growthRatePct')}</div>
+            <div className="col-span-2 text-center">{t('expenses.percentOfTotal')}</div>
             <div className="col-span-1"></div>
           </div>
 
@@ -3590,7 +3612,7 @@ function FinancialPlanner() {
                     <button
                       onClick={() => deleteExpense(expense.id)}
                       className="w-6 h-6 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors mx-auto"
-                      title="Delete category"
+                      title={t('expenses.deleteCategory')}
                     >
                       ✕
                     </button>
@@ -3602,15 +3624,15 @@ function FinancialPlanner() {
 
           {/* Total Row */}
           <div className="grid grid-cols-12 gap-3 items-center mt-4 pt-4 border-t-2 border-gray-300 px-3">
-            <div className="col-span-3 font-bold text-gray-900 text-lg">Total</div>
+            <div className="col-span-3 font-bold text-gray-900 text-lg">{t('common.total')}</div>
             <div className="col-span-2 text-center">
               <div className="text-xl font-bold text-blue-900">
-                ₪{totalMonthly.toLocaleString()} <span className="text-sm text-gray-500 font-normal">/mo</span>
+                ₪{totalMonthly.toLocaleString()} <span className="text-sm text-gray-500 font-normal">{t('common.perMonth')}</span>
               </div>
             </div>
             <div className="col-span-2 text-center">
               <div className="text-xl font-bold text-blue-900">
-                ₪{totalAnnual.toLocaleString()} <span className="text-sm text-gray-500 font-normal">/yr</span>
+                ₪{totalAnnual.toLocaleString()} <span className="text-sm text-gray-500 font-normal">{t('common.perYear')}</span>
               </div>
             </div>
             <div className="col-span-5"></div>
@@ -3619,7 +3641,7 @@ function FinancialPlanner() {
 
         {/* Expenses Over Time - Interactive Stacked Bar Chart */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <h3 className="text-xl font-semibold mb-4 text-gray-800">Expenses Over Time</h3>
+          <h3 className="text-xl font-semibold mb-4 text-gray-800">{t('expenses.overTime')}</h3>
           
           <ResponsiveContainer width="100%" height={400}>
             <BarChart 
@@ -3658,13 +3680,13 @@ function FinancialPlanner() {
                       <p className="text-sm text-gray-600 mb-3">{label}</p>
                       <div className="space-y-1">
                         <div className="text-lg font-bold text-gray-900">
-                          {formatCurrency(monthlyValue)} <span className="text-xs text-gray-500 font-normal">/mo</span>
+                          {formatCurrency(monthlyValue)} <span className="text-xs text-gray-500 font-normal">{t('common.perMonth')}</span>
                         </div>
                         <div className="text-lg font-bold text-gray-900">
-                          {formatCurrency(item.value)} <span className="text-xs text-gray-500 font-normal">/yr</span>
+                          {formatCurrency(item.value)} <span className="text-xs text-gray-500 font-normal">{t('common.perYear')}</span>
                         </div>
                       </div>
-                      <p className="text-xs text-blue-600 mt-3 font-semibold">Click to edit</p>
+                      <p className="text-xs text-blue-600 mt-3 font-semibold">{t('common.clickToEdit')}</p>
                     </div>
                   );
                 }}

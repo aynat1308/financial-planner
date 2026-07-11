@@ -44,3 +44,10 @@ test('Assets view translates to Hebrew', async ({ page }) => {
   await expect(page.getByText('רווח (₪)')).toBeVisible();                   // Profit
   await expect(page.getByText('נכסים לאורך זמן')).toBeVisible();            // Assets Over Time
 });
+
+test('Expenses view translates to Hebrew', async ({ page }) => {
+  await open(page, 'Expenses');
+  await toHebrew(page);
+  await expect(page.getByText('הוצאות בסיס')).toBeVisible();       // Base Expenses
+  await expect(page.getByText('הוצאות לאורך זמן')).toBeVisible();  // Expenses Over Time
+});
