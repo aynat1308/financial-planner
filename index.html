@@ -180,6 +180,34 @@ const translations = {
     'nav.debts': 'Debts',
     'nav.assets': 'Assets',
     'nav.dashboard': 'Financial Plan',
+    // common keys - reusable across all views
+    'common.name': 'Name',
+    'common.minAge': 'Min Age',
+    'common.maxAge': 'Max Age',
+    'common.taxPct': 'Tax (%)',
+    'common.monthly': 'Monthly',
+    'common.annual': 'Annual',
+    'common.total': 'Total',
+    'common.save': 'Save',
+    'common.cancel': 'Cancel',
+    'common.add': 'Add',
+    'common.delete': 'Delete',
+    'common.clickToEdit': 'Click to edit',
+    'common.none': 'None',
+    'common.growthRatePct': 'Growth Rate (%)',
+    'common.perMonth': '/mo',
+    'common.perYear': '/yr',
+    // incomes view keys
+    'incomes.salaries': 'Salaries',
+    'incomes.allowances': 'Allowances',
+    'incomes.monthlyIncome': 'Monthly Income (₪)',
+    'incomes.monthlyShekel': 'Monthly (₪)',
+    'incomes.totalMonthlyAllowances': 'Total Monthly Allowances',
+    'incomes.totalMonthlyLaborIncome': 'Total Monthly Labor Income',
+    'incomes.overTime': 'Incomes Over Time',
+    'incomes.addSalary': '+ Add Salary',
+    'incomes.addAllowance': '+ Add Allowance',
+    'incomes.laborIncome': 'Labor Income',
   },
   he: {
     'nav.expenses': 'הוצאות',
@@ -187,6 +215,34 @@ const translations = {
     'nav.debts': 'חובות',
     'nav.assets': 'נכסים',
     'nav.dashboard': 'תוכנית פיננסית',
+    // common keys - reusable across all views
+    'common.name': 'שם',
+    'common.minAge': 'גיל מינימלי',
+    'common.maxAge': 'גיל מקסימלי',
+    'common.taxPct': 'מס (%)',
+    'common.monthly': 'חודשי',
+    'common.annual': 'שנתי',
+    'common.total': 'סה"כ',
+    'common.save': 'שמור',
+    'common.cancel': 'ביטול',
+    'common.add': 'הוסף',
+    'common.delete': 'מחק',
+    'common.clickToEdit': 'לחץ לעריכה',
+    'common.none': 'ללא',
+    'common.growthRatePct': 'שיעור צמיחה (%)',
+    'common.perMonth': '/חודש',
+    'common.perYear': '/שנה',
+    // incomes view keys
+    'incomes.salaries': 'משכורות',
+    'incomes.allowances': 'קצבאות',
+    'incomes.monthlyIncome': 'הכנסה חודשית (₪)',
+    'incomes.monthlyShekel': 'חודשי (₪)',
+    'incomes.totalMonthlyAllowances': 'סך קצבאות חודשי',
+    'incomes.totalMonthlyLaborIncome': 'סך הכנסות עבודה חודשיות',
+    'incomes.overTime': 'הכנסות לאורך זמן',
+    'incomes.addSalary': '+ הוסף משכורת',
+    'incomes.addAllowance': '+ הוסף קצבה',
+    'incomes.laborIncome': 'הכנסת עבודה',
   },
 };
 
@@ -314,6 +370,7 @@ function FinancialPlanner() {
     (key) => (translations[language] && translations[language][key]) || translations.en[key] || key,
     [language]
   );
+  const i18nValue = React.useMemo(() => ({ language, setLanguage, t, dir }), [language, t, dir]);
 
   useEffect(() => {
     document.documentElement.dir = dir;
@@ -1208,22 +1265,22 @@ function FinancialPlanner() {
         {/* Salaries (Labor Income) */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-semibold text-gray-800">Salaries</h3>
+            <h3 className="text-xl font-semibold text-gray-800">{t('incomes.salaries')}</h3>
             <button
               onClick={addSalary}
               className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
             >
-              + Add Salary
+              {t('incomes.addSalary')}
             </button>
           </div>
 
           {/* Header */}
           <div className="grid grid-cols-12 gap-3 px-3 pb-2 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
-            <div className="col-span-3">Name</div>
-            <div className="col-span-2 text-right">Monthly (₪)</div>
-            <div className="col-span-2 text-right">Growth Rate (%)</div>
-            <div className="col-span-2 text-right">Min Age</div>
-            <div className="col-span-2 text-right">Max Age</div>
+            <div className="col-span-3">{t('common.name')}</div>
+            <div className="col-span-2 text-right">{t('incomes.monthlyShekel')}</div>
+            <div className="col-span-2 text-right">{t('common.growthRatePct')}</div>
+            <div className="col-span-2 text-right">{t('common.minAge')}</div>
+            <div className="col-span-2 text-right">{t('common.maxAge')}</div>
             <div className="col-span-1"></div>
           </div>
 
@@ -1242,11 +1299,11 @@ function FinancialPlanner() {
 
           <div className="mt-4 pt-3 border-t border-gray-200 px-3">
             <div className="flex justify-between items-center">
-              <span className="font-bold text-gray-800">Total Monthly Labor Income</span>
+              <span className="font-bold text-gray-800">{t('incomes.totalMonthlyLaborIncome')}</span>
               <span className="text-lg font-bold text-green-700">
                 ₪{totalLaborIncome.toLocaleString()}
                 <span className="text-sm font-normal text-gray-500 ml-2">
-                  (₪{(totalLaborIncome * 12).toLocaleString()}/yr)
+                  (₪{(totalLaborIncome * 12).toLocaleString()}{t('common.perYear')})
                 </span>
               </span>
             </div>
@@ -1256,22 +1313,22 @@ function FinancialPlanner() {
         {/* Allowances */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-semibold text-gray-800">Allowances</h3>
+            <h3 className="text-xl font-semibold text-gray-800">{t('incomes.allowances')}</h3>
             <button
               onClick={addAllowance}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              + Add Allowance
+              {t('incomes.addAllowance')}
             </button>
           </div>
 
           {/* Header */}
           <div className="grid grid-cols-12 gap-3 px-3 pb-2 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
-            <div className="col-span-3">Name</div>
-            <div className="col-span-3 text-right">Monthly Income (₪)</div>
-            <div className="col-span-2 text-right">Tax (%)</div>
-            <div className="col-span-2 text-right">Min Age</div>
-            <div className="col-span-1 text-right">Max Age</div>
+            <div className="col-span-3">{t('common.name')}</div>
+            <div className="col-span-3 text-right">{t('incomes.monthlyIncome')}</div>
+            <div className="col-span-2 text-right">{t('common.taxPct')}</div>
+            <div className="col-span-2 text-right">{t('common.minAge')}</div>
+            <div className="col-span-1 text-right">{t('common.maxAge')}</div>
             <div className="col-span-1"></div>
           </div>
 
@@ -1290,11 +1347,11 @@ function FinancialPlanner() {
 
           <div className="mt-4 pt-3 border-t border-gray-200 px-3">
             <div className="flex justify-between items-center">
-              <span className="font-bold text-gray-800">Total Monthly Allowances</span>
+              <span className="font-bold text-gray-800">{t('incomes.totalMonthlyAllowances')}</span>
               <span className="text-lg font-bold text-green-700">
                 ₪{allowances.reduce((sum, a) => sum + a.monthlyIncome, 0).toLocaleString()}
                 <span className="text-sm font-normal text-gray-500 ml-2">
-                  (₪{(allowances.reduce((sum, a) => sum + a.monthlyIncome, 0) * 12).toLocaleString()}/yr)
+                  (₪{(allowances.reduce((sum, a) => sum + a.monthlyIncome, 0) * 12).toLocaleString()}{t('common.perYear')})
                 </span>
               </span>
             </div>
@@ -1303,7 +1360,7 @@ function FinancialPlanner() {
 
         {/* Incomes Over Time Chart */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <h3 className="text-xl font-semibold mb-4 text-gray-800">Incomes Over Time</h3>
+          <h3 className="text-xl font-semibold mb-4 text-gray-800">{t('incomes.overTime')}</h3>
           
           <ResponsiveContainer width="100%" height={400}>
             <BarChart 
@@ -1345,15 +1402,15 @@ function FinancialPlanner() {
                       <div className="space-y-1">
                         <div>
                           <div className="text-lg font-bold text-gray-900">{formatCurrency(monthlyValue)}</div>
-                          <div className="text-xs text-gray-500">/mo</div>
+                          <div className="text-xs text-gray-500">{t('common.perMonth')}</div>
                         </div>
                         <div>
                           <div className="text-lg font-bold text-gray-900">{formatCurrency(item.value)}</div>
-                          <div className="text-xs text-gray-500">/yr</div>
+                          <div className="text-xs text-gray-500">{t('common.perYear')}</div>
                         </div>
                       </div>
                       {item.dataKey === 'laborIncome' && (
-                        <p className="text-xs text-blue-600 mt-3 font-semibold">Click to edit</p>
+                        <p className="text-xs text-blue-600 mt-3 font-semibold">{t('common.clickToEdit')}</p>
                       )}
                     </div>
                   );
@@ -1365,7 +1422,7 @@ function FinancialPlanner() {
                 dataKey="laborIncome"
                 stackId="income"
                 fill="#3b82f6"
-                name="Labor Income"
+                name={t('incomes.laborIncome')}
                 cursor="pointer"
                 onMouseEnter={() => setHoveredIncome({ type: 'labor' })}
                 onMouseLeave={() => setHoveredIncome(null)}
@@ -3593,7 +3650,7 @@ function FinancialPlanner() {
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, dir }}>
+    <LanguageContext.Provider value={i18nValue}>
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto relative">
         {/* Navigation Grid */}
