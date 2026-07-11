@@ -228,6 +228,18 @@ const translations = {
     'debts.mortgagePayments': 'Mortgage Payments',
     'debts.loanPayments': 'Loan Payments',
     'debts.totalBalance': 'Total Balance',
+    // assets view keys
+    'assets.accounts': 'Accounts',
+    'assets.totalAssets': 'Total Assets',
+    'assets.overTime': 'Assets Over Time',
+    'assets.balance': 'Balance (₪)',
+    'assets.profit': 'Profit (₪)',
+    'assets.return': 'Return (%)',
+    'assets.withdrawLimit': 'Withdraw Limit (%)',
+    'assets.access': 'Access',
+    'assets.addAsset': '+ Add Asset',
+    'assets.annualAmount': 'Annual Amount',
+    'assets.profitLockedHint': 'Set a tax rate above 0 to edit profit',
   },
   he: {
     'nav.expenses': 'הוצאות',
@@ -283,6 +295,18 @@ const translations = {
     'debts.mortgagePayments': 'תשלומי משכנתא',
     'debts.loanPayments': 'תשלומי הלוואה',
     'debts.totalBalance': 'יתרה כוללת',
+    // assets view keys
+    'assets.accounts': 'חשבונות',
+    'assets.totalAssets': 'סך נכסים',
+    'assets.overTime': 'נכסים לאורך זמן',
+    'assets.balance': 'יתרה (₪)',
+    'assets.profit': 'רווח (₪)',
+    'assets.return': 'תשואה (%)',
+    'assets.withdrawLimit': 'מגבלת משיכה (%)',
+    'assets.access': 'גישה',
+    'assets.addAsset': '+ הוסף נכס',
+    'assets.annualAmount': 'סכום שנתי',
+    'assets.profitLockedHint': 'הגדר שיעור מס מעל 0 כדי לערוך את הרווח',
   },
 };
 
@@ -3046,7 +3070,7 @@ function FinancialPlanner() {
             onBlur={() => commit('profit', local.profit)}
             onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
             disabled={Number(asset.taxRate) === 0}
-            title={Number(asset.taxRate) === 0 ? 'Set a tax rate above 0 to edit profit' : undefined}
+            title={Number(asset.taxRate) === 0 ? t('assets.profitLockedHint') : undefined}
             className={Number(asset.taxRate) === 0 ? `${inputCls} bg-gray-100 text-gray-400 cursor-not-allowed` : inputCls}
           />
         </div>
@@ -3097,7 +3121,7 @@ function FinancialPlanner() {
           <input
             type="text"
             inputMode="decimal"
-            placeholder="None"
+            placeholder={t('common.none')}
             value={local.withdrawLimit}
             onChange={(e) => setLocal(p => ({ ...p, withdrawLimit: e.target.value }))}
             onBlur={commitWithdrawLimit}
@@ -3138,25 +3162,25 @@ function FinancialPlanner() {
         {/* Assets Table */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
     <div className="flex justify-between items-center mb-6">
-      <h3 className="text-xl font-semibold text-gray-800">Accounts</h3>
+      <h3 className="text-xl font-semibold text-gray-800">{t('assets.accounts')}</h3>
       <button
         onClick={addAsset}
         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
       >
-        + Add Asset
+        {t('assets.addAsset')}
       </button>
     </div>
 
     {/* Header */}
     <div className="grid grid-cols-12 gap-3 px-3 pb-2 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
-      <div className="col-span-2">Name</div>
-      <div className="col-span-2 text-right">Balance (₪)</div>
-      <div className="col-span-2 text-right">Profit (₪)</div>
-      <div className="col-span-1 text-right">Return (%)</div>
-      <div className="col-span-1 text-right">Tax (%)</div>
-      <div className="col-span-1 text-right">Min Age</div>
-      <div className="col-span-1 text-center">Withdraw Limit (%)</div>
-      <div className="col-span-1 text-center">Access</div>
+      <div className="col-span-2">{t('common.name')}</div>
+      <div className="col-span-2 text-right">{t('assets.balance')}</div>
+      <div className="col-span-2 text-right">{t('assets.profit')}</div>
+      <div className="col-span-1 text-right">{t('assets.return')}</div>
+      <div className="col-span-1 text-right">{t('common.taxPct')}</div>
+      <div className="col-span-1 text-right">{t('common.minAge')}</div>
+      <div className="col-span-1 text-center">{t('assets.withdrawLimit')}</div>
+      <div className="col-span-1 text-center">{t('assets.access')}</div>
       <div className="col-span-1"></div>
     </div>
 
@@ -3175,7 +3199,7 @@ function FinancialPlanner() {
 
     <div className="mt-4 pt-4 border-t-2 border-gray-200 px-3">
       <div className="flex justify-between items-center">
-        <span className="font-bold text-gray-800">Total Assets</span>
+        <span className="font-bold text-gray-800">{t('assets.totalAssets')}</span>
         <span className="text-lg font-bold text-blue-700">
           ₪{assets.reduce((sum, a) => sum + a.balance, 0).toLocaleString()}
         </span>
@@ -3185,7 +3209,7 @@ function FinancialPlanner() {
   
         {/* Assets Over Time Chart */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <h3 className="text-xl font-semibold mb-4 text-gray-800">Assets Over Time</h3>
+          <h3 className="text-xl font-semibold mb-4 text-gray-800">{t('assets.overTime')}</h3>
           
           <ResponsiveContainer width="100%" height={400}>
             <AreaChart data={projectionData}>
@@ -3220,7 +3244,7 @@ function FinancialPlanner() {
                       </div>
                       <div className="pt-2 border-t border-gray-200">
                         <div className="flex justify-between">
-                          <span className="text-sm font-bold text-gray-900">Total:</span>
+                          <span className="text-sm font-bold text-gray-900">{t('common.total')}:</span>
                           <span className="text-sm font-bold text-blue-900">{formatCurrency(total)}</span>
                         </div>
                       </div>

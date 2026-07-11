@@ -36,3 +36,11 @@ test('Debts view translates to Hebrew', async ({ page }) => {
   await expect(page.getByText('משכנתאות', { exact: true })).toBeVisible();  // Mortgages
   await expect(page.getByText('ציר זמן לסילוק חוב')).toBeVisible();          // Debt Payoff Timeline
 });
+
+test('Assets view translates to Hebrew', async ({ page }) => {
+  await open(page, 'Assets');
+  await toHebrew(page);
+  await expect(page.getByText('חשבונות', { exact: true })).toBeVisible();  // Accounts
+  await expect(page.getByText('רווח (₪)')).toBeVisible();                   // Profit
+  await expect(page.getByText('נכסים לאורך זמן')).toBeVisible();            // Assets Over Time
+});
