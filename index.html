@@ -242,6 +242,7 @@ const translations = {
     // expenses view keys
     'expenses.baseExpenses': 'Base Expenses',
     'expenses.category': 'Category',
+    'expenses.growthRate': 'Growth Rate',
     'expenses.overTime': 'Expenses Over Time',
     'expenses.addCategory': '+ Add Category',
     'expenses.percentOfTotal': '% of Total',
@@ -351,6 +352,7 @@ const translations = {
     // expenses view keys
     'expenses.baseExpenses': 'הוצאות בסיס',
     'expenses.category': 'קטגוריה',
+    'expenses.growthRate': 'שיעור צמיחה',
     'expenses.overTime': 'הוצאות לאורך זמן',
     'expenses.addCategory': '+ הוסף קטגוריה',
     'expenses.percentOfTotal': '% מהסך הכל',
@@ -2036,11 +2038,11 @@ function FinancialPlanner() {
             <label className="block text-sm font-semibold text-gray-700 mb-3">{t('export.includeSections')}</label>
             <div className="space-y-2">
               {[
-                { key: 'dashboard', label: 'Financial Plan', icon: '📈' },
-                { key: 'expenses', label: 'Expenses', icon: '💰' },
-                { key: 'incomes', label: 'Incomes', icon: '💵' },
-                { key: 'assets', label: 'Assets', icon: '📊' },
-                { key: 'debts', label: 'Debts', icon: '📉' },
+                { key: 'dashboard', icon: '📈' },
+                { key: 'expenses', icon: '💰' },
+                { key: 'incomes', icon: '💵' },
+                { key: 'assets', icon: '📊' },
+                { key: 'debts', icon: '📉' },
               ].map(section => (
                 <label key={section.key} className="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
                   <input
@@ -3588,7 +3590,7 @@ function FinancialPlanner() {
             <div className="col-span-3">{t('expenses.category')}</div>
             <div className="col-span-2 text-center">{t('common.monthly')}</div>
             <div className="col-span-2 text-center">{t('common.annual')}</div>
-            <div className="col-span-2 text-center">{t('common.growthRatePct')}</div>
+            <div className="col-span-2 text-center">{t('expenses.growthRate')}</div>
             <div className="col-span-2 text-center">{t('expenses.percentOfTotal')}</div>
             <div className="col-span-1"></div>
           </div>
