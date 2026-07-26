@@ -317,6 +317,51 @@ const translations = {
     'export.includeSections': 'Include Sections',
     'export.exporting': 'Exporting...',
     'export.export': 'Export',
+    // CSV export keys (self-contained; used only by exportToExcel)
+    'csv.title': 'Financial Independence Plan',
+    'csv.generated': 'Generated',
+    'csv.sectionSummary': 'SUMMARY',
+    'csv.sectionExpenses': 'EXPENSES',
+    'csv.sectionSalaries': 'SALARIES',
+    'csv.sectionAllowances': 'ALLOWANCES',
+    'csv.sectionAssets': 'ASSETS',
+    'csv.sectionLoans': 'LOANS',
+    'csv.sectionMortgages': 'MORTGAGES',
+    'csv.sectionProjection': 'PROJECTION',
+    'csv.fiYear': 'FI Year',
+    'csv.notCalculated': 'Not calculated',
+    'csv.currentAge': 'Current Age',
+    'csv.timeHorizon': 'Time Horizon (years)',
+    'csv.totalAssets': 'Total Assets',
+    'csv.totalDebts': 'Total Debts',
+    'csv.monthlyIncome': 'Monthly Income',
+    'csv.monthlyExpenses': 'Monthly Expenses',
+    'csv.category': 'Category',
+    'csv.monthlyAmount': 'Monthly Amount',
+    'csv.annualAmount': 'Annual Amount',
+    'csv.growthRate': 'Growth Rate (%)',
+    'csv.total': 'Total',
+    'csv.name': 'Name',
+    'csv.taxRate': 'Tax Rate (%)',
+    'csv.minAge': 'Min Age',
+    'csv.maxAge': 'Max Age',
+    'csv.balance': 'Balance',
+    'csv.annualReturn': 'Annual Return (%)',
+    'csv.minWithdrawalAge': 'Min Withdrawal Age',
+    'csv.withdrawalLimit': 'Withdrawal Limit (%)',
+    'csv.interestRate': 'Interest Rate (%)',
+    'csv.remainingMonths': 'Remaining Months',
+    'csv.monthlyPayment': 'Monthly Payment',
+    'csv.year': 'Year',
+    'csv.age': 'Age',
+    'csv.totalIncome': 'Total Income',
+    'csv.totalExpenses': 'Total Expenses',
+    'csv.withdrawals': 'Withdrawals',
+    'csv.endBalance': 'End Balance',
+    'csv.reachedFI': 'Reached FI',
+    'csv.none': 'None',
+    'csv.yes': 'Yes',
+    'csv.no': 'No',
   },
   he: {
     'nav.expenses': 'הוצאות',
@@ -442,6 +487,51 @@ const translations = {
     'export.includeSections': 'כלול חלקים',
     'export.exporting': 'מייצא...',
     'export.export': 'ייצוא',
+    // CSV export keys (self-contained; used only by exportToExcel)
+    'csv.title': 'תוכנית לעצמאות כלכלית',
+    'csv.generated': 'נוצר',
+    'csv.sectionSummary': 'סיכום',
+    'csv.sectionExpenses': 'הוצאות',
+    'csv.sectionSalaries': 'משכורות',
+    'csv.sectionAllowances': 'קצבאות',
+    'csv.sectionAssets': 'נכסים',
+    'csv.sectionLoans': 'הלוואות',
+    'csv.sectionMortgages': 'משכנתאות',
+    'csv.sectionProjection': 'תחזית',
+    'csv.fiYear': 'שנת עצמאות',
+    'csv.notCalculated': 'לא מחושב',
+    'csv.currentAge': 'גיל נוכחי',
+    'csv.timeHorizon': 'טווח זמן (שנים)',
+    'csv.totalAssets': 'סך נכסים',
+    'csv.totalDebts': 'סך חובות',
+    'csv.monthlyIncome': 'הכנסה חודשית',
+    'csv.monthlyExpenses': 'הוצאות חודשיות',
+    'csv.category': 'קטגוריה',
+    'csv.monthlyAmount': 'סכום חודשי',
+    'csv.annualAmount': 'סכום שנתי',
+    'csv.growthRate': 'שיעור צמיחה (%)',
+    'csv.total': 'סה"כ',
+    'csv.name': 'שם',
+    'csv.taxRate': 'שיעור מס (%)',
+    'csv.minAge': 'גיל מינימלי',
+    'csv.maxAge': 'גיל מקסימלי',
+    'csv.balance': 'יתרה',
+    'csv.annualReturn': 'תשואה שנתית (%)',
+    'csv.minWithdrawalAge': 'גיל מינימלי למשיכה',
+    'csv.withdrawalLimit': 'מגבלת משיכה (%)',
+    'csv.interestRate': 'שיעור ריבית (%)',
+    'csv.remainingMonths': 'חודשים שנותרו',
+    'csv.monthlyPayment': 'תשלום חודשי',
+    'csv.year': 'שנה',
+    'csv.age': 'גיל',
+    'csv.totalIncome': 'סך הכנסות',
+    'csv.totalExpenses': 'סך הוצאות',
+    'csv.withdrawals': 'משיכות',
+    'csv.endBalance': 'יתרת סיום',
+    'csv.reachedFI': 'הגיע לעצמאות',
+    'csv.none': 'ללא',
+    'csv.yes': 'כן',
+    'csv.no': 'לא',
   },
 };
 
@@ -1949,75 +2039,75 @@ function FinancialPlanner() {
       setIsExporting(true);
       
       // Create CSV content
-      let csvContent = "Financial Independence Plan\n";
-      csvContent += `Generated: ${new Date().toLocaleDateString()}\n\n`;
-      
+      let csvContent = `${t('csv.title')}\n`;
+      csvContent += `${t('csv.generated')}: ${new Date().toLocaleDateString()}\n\n`;
+
       // Summary
-      csvContent += "=== SUMMARY ===\n";
-      csvContent += `FI Year,${financialIndependenceYear || 'Not calculated'}\n`;
-      csvContent += `Current Age,${currentAge}\n`;
-      csvContent += `Time Horizon (years),${timeHorizon}\n`;
-      csvContent += `Total Assets,${assets.reduce((sum, a) => sum + a.balance, 0)}\n`;
-      csvContent += `Total Debts,${loans.reduce((s, l) => s + l.balance, 0) + mortgages.reduce((s, m) => s + m.balance, 0)}\n`;
-      csvContent += `Monthly Income,${salaries.reduce((sum, s) => sum + s.monthlyIncome, 0)}\n`;
-      csvContent += `Monthly Expenses,${baseExpenses.reduce((sum, e) => sum + e.monthlyAmount, 0)}\n\n`;
-      
+      csvContent += `=== ${t('csv.sectionSummary')} ===\n`;
+      csvContent += `${t('csv.fiYear')},${financialIndependenceYear || t('csv.notCalculated')}\n`;
+      csvContent += `${t('csv.currentAge')},${currentAge}\n`;
+      csvContent += `${t('csv.timeHorizon')},${timeHorizon}\n`;
+      csvContent += `${t('csv.totalAssets')},${assets.reduce((sum, a) => sum + a.balance, 0)}\n`;
+      csvContent += `${t('csv.totalDebts')},${loans.reduce((s, l) => s + l.balance, 0) + mortgages.reduce((s, m) => s + m.balance, 0)}\n`;
+      csvContent += `${t('csv.monthlyIncome')},${salaries.reduce((sum, s) => sum + s.monthlyIncome, 0)}\n`;
+      csvContent += `${t('csv.monthlyExpenses')},${baseExpenses.reduce((sum, e) => sum + e.monthlyAmount, 0)}\n\n`;
+
       // Expenses
       if (selections.expenses) {
-        csvContent += "=== EXPENSES ===\n";
-        csvContent += "Category,Monthly Amount,Annual Amount,Growth Rate (%)\n";
+        csvContent += `=== ${t('csv.sectionExpenses')} ===\n`;
+        csvContent += `${t('csv.category')},${t('csv.monthlyAmount')},${t('csv.annualAmount')},${t('csv.growthRate')}\n`;
         baseExpenses.forEach(e => {
           csvContent += `${e.category},${e.monthlyAmount},${e.monthlyAmount * 12},${e.growthRate}\n`;
         });
-        csvContent += `Total,${baseExpenses.reduce((s, e) => s + e.monthlyAmount, 0)},${baseExpenses.reduce((s, e) => s + e.monthlyAmount * 12, 0)},\n\n`;
+        csvContent += `${t('csv.total')},${baseExpenses.reduce((s, e) => s + e.monthlyAmount, 0)},${baseExpenses.reduce((s, e) => s + e.monthlyAmount * 12, 0)},\n\n`;
       }
-      
+
       // Income
       if (selections.incomes) {
-        csvContent += "=== SALARIES ===\n";
-        csvContent += "Name,Monthly Income,Growth Rate (%),Min Age,Max Age\n";
+        csvContent += `=== ${t('csv.sectionSalaries')} ===\n`;
+        csvContent += `${t('csv.name')},${t('csv.monthlyIncome')},${t('csv.growthRate')},${t('csv.minAge')},${t('csv.maxAge')}\n`;
         salaries.forEach(s => {
           csvContent += `${s.name},${s.monthlyIncome},${s.growthRate},${s.minAge},${s.maxAge}\n`;
         });
-        csvContent += `\n=== ALLOWANCES ===\n`;
-        csvContent += "Name,Monthly Income,Tax Rate (%),Min Age,Max Age\n";
+        csvContent += `\n=== ${t('csv.sectionAllowances')} ===\n`;
+        csvContent += `${t('csv.name')},${t('csv.monthlyIncome')},${t('csv.taxRate')},${t('csv.minAge')},${t('csv.maxAge')}\n`;
         allowances.forEach(a => {
-          csvContent += `${a.name},${a.monthlyIncome},${a.taxRate},${a.minAge},${a.maxAge}\n`;
+          csvContent += `${displayName(a)},${a.monthlyIncome},${a.taxRate},${a.minAge},${a.maxAge}\n`;
         });
         csvContent += "\n";
       }
-      
+
       // Assets
       if (selections.assets) {
-        csvContent += "=== ASSETS ===\n";
-        csvContent += "Name,Balance,Annual Return (%),Tax Rate (%),Min Withdrawal Age,Withdrawal Limit (%)\n";
+        csvContent += `=== ${t('csv.sectionAssets')} ===\n`;
+        csvContent += `${t('csv.name')},${t('csv.balance')},${t('csv.annualReturn')},${t('csv.taxRate')},${t('csv.minWithdrawalAge')},${t('csv.withdrawalLimit')}\n`;
         assets.forEach(a => {
-          csvContent += `${a.name},${a.balance},${a.annualReturn},${a.taxRate},${a.withdrawalAge === 999 ? 'None' : a.withdrawalAge},${a.withdrawLimit === null ? 'None' : a.withdrawLimit}\n`;
+          csvContent += `${displayName(a)},${a.balance},${a.annualReturn},${a.taxRate},${a.withdrawalAge === 999 ? t('csv.none') : a.withdrawalAge},${a.withdrawLimit === null ? t('csv.none') : a.withdrawLimit}\n`;
         });
-        csvContent += `Total,${assets.reduce((s, a) => s + a.balance, 0)},,,\n\n`;
+        csvContent += `${t('csv.total')},${assets.reduce((s, a) => s + a.balance, 0)},,,\n\n`;
       }
-      
+
       // Debts
       if (selections.debts) {
-        csvContent += "=== LOANS ===\n";
-        csvContent += "Name,Balance,Interest Rate (%),Remaining Months,Monthly Payment\n";
+        csvContent += `=== ${t('csv.sectionLoans')} ===\n`;
+        csvContent += `${t('csv.name')},${t('csv.balance')},${t('csv.interestRate')},${t('csv.remainingMonths')},${t('csv.monthlyPayment')}\n`;
         loans.forEach(l => {
           csvContent += `${l.name},${l.balance},${l.interestRate},${l.remainingMonths},${l.monthlyPayment}\n`;
         });
-        csvContent += `\n=== MORTGAGES ===\n`;
-        csvContent += "Name,Balance,Interest Rate (%),Remaining Months,Monthly Payment\n";
+        csvContent += `\n=== ${t('csv.sectionMortgages')} ===\n`;
+        csvContent += `${t('csv.name')},${t('csv.balance')},${t('csv.interestRate')},${t('csv.remainingMonths')},${t('csv.monthlyPayment')}\n`;
         mortgages.forEach(m => {
           csvContent += `${m.name},${m.balance},${m.interestRate},${m.remainingMonths},${m.monthlyPayment}\n`;
         });
         csvContent += "\n";
       }
-      
+
       // Projection
       if (selections.dashboard && projectionData.length > 0) {
-        csvContent += "=== PROJECTION ===\n";
-        csvContent += "Year,Age,Total Assets,Total Income,Total Expenses,Withdrawals,End Balance,Reached FI\n";
+        csvContent += `=== ${t('csv.sectionProjection')} ===\n`;
+        csvContent += `${t('csv.year')},${t('csv.age')},${t('csv.totalAssets')},${t('csv.totalIncome')},${t('csv.totalExpenses')},${t('csv.withdrawals')},${t('csv.endBalance')},${t('csv.reachedFI')}\n`;
         projectionData.forEach(d => {
-          csvContent += `${d.year},${d.age},${Math.round(d.totalAssets)},${Math.round(d.totalIncome)},${Math.round(d.totalExpenses)},${Math.round(d.totalWithdrawals)},${Math.round(d.endBalance)},${d.reachedFI ? 'Yes' : 'No'}\n`;
+          csvContent += `${d.year},${d.age},${Math.round(d.totalAssets)},${Math.round(d.totalIncome)},${Math.round(d.totalExpenses)},${Math.round(d.totalWithdrawals)},${Math.round(d.endBalance)},${d.reachedFI ? t('csv.yes') : t('csv.no')}\n`;
         });
       }
       
