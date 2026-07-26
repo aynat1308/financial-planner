@@ -59,3 +59,10 @@ test('Dashboard view translates to Hebrew', async ({ page }) => {
   await expect(page.getByText('עצמאות כלכלית')).toBeVisible();      // Financial Independence
   await expect(page.getByText('יתרות נכסים לאורך זמן')).toBeVisible(); // Asset Balances Over Time
 });
+
+test('Export dialog translates to Hebrew', async ({ page }) => {
+  await open(page, 'Assets');
+  await toHebrew(page);
+  await page.getByRole('button', { name: '📥' }).click(); // open export popup
+  await expect(page.getByText('פורמט ייצוא')).toBeVisible(); // Export Format
+});
