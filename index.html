@@ -281,6 +281,12 @@ const translations = {
     'dashboard.loans': 'Loans',
     'dashboard.totalObligations': 'Total Obligations',
     'dashboard.assetBalancesOverTime': 'Asset Balances Over Time',
+    // chart label keys (axis titles / series names not covered by other views)
+    'chart.annualFlow': 'Annual Flow',
+    'chart.balance': 'Balance',
+    'chart.withdrawalPlusTax': 'Withdrawal + Tax',
+    'chart.withdrawalAfterTax': 'Withdrawal (After Tax)',
+    'chart.taxPaid': 'Tax Paid',
     // export popup keys
     'export.format': 'Export Format',
     'export.includeSections': 'Include Sections',
@@ -394,6 +400,12 @@ const translations = {
     'dashboard.loans': 'הלוואות',
     'dashboard.totalObligations': 'סך התחייבויות',
     'dashboard.assetBalancesOverTime': 'יתרות נכסים לאורך זמן',
+    // chart label keys (axis titles / series names not covered by other views)
+    'chart.annualFlow': 'תזרים שנתי',
+    'chart.balance': 'יתרה',
+    'chart.withdrawalPlusTax': 'משיכה + מס',
+    'chart.withdrawalAfterTax': 'משיכה (אחרי מס)',
+    'chart.taxPaid': 'מס ששולם',
     // export popup keys
     'export.format': 'פורמט ייצוא',
     'export.includeSections': 'כלול חלקים',
@@ -1216,7 +1228,7 @@ function FinancialPlanner() {
               tickFormatter={formatCurrency}
               tick={{ fontSize: 10 }}
               width={75}
-              label={{ value: 'Balance', angle: -90, position: 'insideLeft', offset: 10, style: { fontSize: 10 } }}
+              label={{ value: t('chart.balance'), angle: -90, position: 'insideLeft', offset: 10, style: { fontSize: 10 } }}
             />
             <YAxis
               yAxisId="withdrawal"
@@ -1224,7 +1236,7 @@ function FinancialPlanner() {
               tickFormatter={formatCurrency}
               tick={{ fontSize: 10 }}
               width={75}
-              label={{ value: 'Withdrawal + Tax', angle: 90, position: 'insideRight', offset: 10, style: { fontSize: 10 } }}
+              label={{ value: t('chart.withdrawalPlusTax'), angle: 90, position: 'insideRight', offset: 10, style: { fontSize: 10 } }}
             />
             <Tooltip
               formatter={(value, name) => {
@@ -1242,7 +1254,7 @@ function FinancialPlanner() {
               strokeWidth={2}
               fill={color}
               fillOpacity={0.15}
-              name="Balance"
+              name={t('chart.balance')}
               dot={false}
             />
             <Bar
@@ -1251,7 +1263,7 @@ function FinancialPlanner() {
               stackId="withdrawals"
               fill={color}
               fillOpacity={0.7}
-              name="Withdrawal (After Tax)"
+              name={t('chart.withdrawalAfterTax')}
             />
             <Bar
               yAxisId="withdrawal"
@@ -1259,7 +1271,7 @@ function FinancialPlanner() {
               stackId="withdrawals"
               fill="#d97706"
               fillOpacity={0.8}
-              name="Tax Paid"
+              name={t('chart.taxPaid')}
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -2322,7 +2334,7 @@ function FinancialPlanner() {
                 tickFormatter={formatCurrency}
                 tick={{ fontSize: 10 }}
                 width={75}
-                label={{ value: 'Total Assets', angle: -90, position: 'insideLeft', offset: 15, style: { fontSize: 10, fill: '#818cf8' } }}
+                label={{ value: t('dashboard.totalAssets'), angle: -90, position: 'insideLeft', offset: 15, style: { fontSize: 10, fill: '#818cf8' } }}
               />
               <YAxis
                 yAxisId="flow"
@@ -2330,7 +2342,7 @@ function FinancialPlanner() {
                 tickFormatter={formatCurrency}
                 tick={{ fontSize: 10 }}
                 width={75}
-                label={{ value: 'Annual Flow', angle: 90, position: 'insideRight', offset: 15, style: { fontSize: 10, fill: '#6b7280' } }}
+                label={{ value: t('chart.annualFlow'), angle: 90, position: 'insideRight', offset: 15, style: { fontSize: 10, fill: '#6b7280' } }}
               />
 
               <Tooltip
@@ -2360,7 +2372,7 @@ function FinancialPlanner() {
                 stroke="#818cf8"
                 strokeWidth={2.5}
                 strokeDasharray="6 3"
-                name="Total Assets"
+                name={t('dashboard.totalAssets')}
                 dot={false}
               />
 
@@ -2395,7 +2407,7 @@ function FinancialPlanner() {
                 strokeWidth={1}
                 fill="#6366f1"
                 fillOpacity={0.6}
-                name="Labor Income"
+                name={t('dashboard.laborIncome')}
                 dot={false}
                 connectNulls={true}
               />
@@ -2430,7 +2442,7 @@ function FinancialPlanner() {
                 dataKey="expenses"
                 stroke="#ef4444"
                 strokeWidth={2.5}
-                name="Expenses"
+                name={t('dashboard.expenses')}
                 dot={false}
               />
               
@@ -2441,7 +2453,7 @@ function FinancialPlanner() {
                 dataKey="mortgagePayments"
                 stroke="#fb923c"
                 strokeWidth={1.5}
-                name="Mortgage"
+                name={t('dashboard.mortgage')}
                 dot={false}
                 connectNulls={true}
               />
@@ -2454,7 +2466,7 @@ function FinancialPlanner() {
                   dataKey="loanPayments"
                   stroke="#fbbf24"
                   strokeWidth={1.5}
-                  name="Loans"
+                  name={t('dashboard.loans')}
                   dot={false}
                   connectNulls={true}
                 />
@@ -2467,7 +2479,7 @@ function FinancialPlanner() {
                 dataKey="totalObligations"
                 stroke="#f97316"
                 strokeWidth={2.5}
-                name="Total Obligations"
+                name={t('dashboard.totalObligations')}
                 dot={false}
               />
             </ComposedChart>

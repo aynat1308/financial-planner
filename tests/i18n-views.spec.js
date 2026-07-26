@@ -66,3 +66,9 @@ test('Export dialog translates to Hebrew', async ({ page }) => {
   await page.getByRole('button', { name: '📥' }).click(); // open export popup
   await expect(page.getByText('פורמט ייצוא')).toBeVisible(); // Export Format
 });
+
+test('Dashboard chart labels translate to Hebrew', async ({ page }) => {
+  await open(page, 'Financial Plan');
+  await toHebrew(page);
+  await expect(page.getByText('תזרים שנתי')).toBeVisible(); // Annual Flow (chart.annualFlow)
+});
