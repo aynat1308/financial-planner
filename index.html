@@ -208,6 +208,9 @@ const translations = {
     'incomes.addSalary': '+ Add Salary',
     'incomes.addAllowance': '+ Add Allowance',
     'incomes.laborIncome': 'Labor Income',
+    'incomes.editLaborIncome': 'Edit Labor Income',
+    'incomes.monthlyLaborIncome': 'Monthly Labor Income',
+    'incomes.annualIncome': 'Annual Income',
     // debts view keys
     'debts.loans': 'Loans',
     'debts.mortgages': 'Mortgages',
@@ -318,6 +321,9 @@ const translations = {
     'incomes.addSalary': '+ הוסף משכורת',
     'incomes.addAllowance': '+ הוסף קצבה',
     'incomes.laborIncome': 'הכנסת עבודה',
+    'incomes.editLaborIncome': 'עריכת הכנסה מעבודה',
+    'incomes.monthlyLaborIncome': 'הכנסה חודשית מעבודה',
+    'incomes.annualIncome': 'הכנסה שנתית',
     // debts view keys
     'debts.loans': 'הלוואות',
     'debts.mortgages': 'משכנתאות',
@@ -1278,7 +1284,7 @@ function FinancialPlanner() {
         <div className="bg-white p-6 rounded-lg shadow-2xl border-2 border-blue-500 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-xl font-bold text-gray-900">
-              Edit Labor Income
+              {t('incomes.editLaborIncome')}
             </h3>
             <button
               onClick={() => setEditLaborPopup(null)}
@@ -1289,13 +1295,13 @@ function FinancialPlanner() {
           </div>
           
           <div className="mb-4 text-sm text-gray-600">
-            Year: <span className="font-semibold text-gray-900">{editLaborPopup.year}</span>
+            {t('expenses.year')} <span className="font-semibold text-gray-900">{editLaborPopup.year}</span>
           </div>
           
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Monthly Labor Income
+                {t('incomes.monthlyLaborIncome')}
               </label>
               <div className="flex items-center gap-3">
                 <input
@@ -1319,14 +1325,14 @@ function FinancialPlanner() {
                   autoFocus
                   className="flex-1 px-4 py-3 text-lg font-semibold border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
-                <span className="text-gray-600 font-medium">₪/mo</span>
+                <span className="text-gray-600 font-medium">₪{t('common.perMonth')}</span>
               </div>
             </div>
             
             <div className="bg-gray-50 p-4 rounded-lg">
-              <div className="text-sm text-gray-600 mb-1">Annual Income</div>
+              <div className="text-sm text-gray-600 mb-1">{t('incomes.annualIncome')}</div>
               <div className="text-2xl font-bold text-gray-900">
-                {formatCurrency((parseInt(localValue) || 0) * 12)}<span className="text-sm text-gray-600 font-normal">/yr</span>
+                {formatCurrency((parseInt(localValue) || 0) * 12)}<span className="text-sm text-gray-600 font-normal">{t('common.perYear')}</span>
               </div>
             </div>
             
@@ -1345,7 +1351,7 @@ function FinancialPlanner() {
                 }}
                 className="flex-1 px-4 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors"
               >
-                Save
+                {t('common.save')}
               </button>
               
               {yearlyLaborIncomeOverrides[editLaborPopup.year] && (
@@ -1361,7 +1367,7 @@ function FinancialPlanner() {
                   }}
                   className="px-4 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300 transition-colors"
                 >
-                  Reset to Base
+                  {t('expenses.resetToBase')}
                 </button>
               )}
               
@@ -1369,7 +1375,7 @@ function FinancialPlanner() {
                 onClick={() => setEditLaborPopup(null)}
                 className="px-4 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300 transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>
