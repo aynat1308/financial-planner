@@ -76,6 +76,11 @@ const STORAGE_KEY = 'financial-planner-data';
 // ({ [year]: { [categoryId]: monthlyAmount } }), but every reader now treats it
 // as an array ({ [year]: [{ categoryId, monthlyAmount }] }) and calls .find on
 // it. Object-shaped data therefore crashed the whole app on load.
+// Maps a default seed item's English name to its stable nameKey, used to
+// backfill nameKey on data saved before seed-name localization existed.
+const SEED_ASSET_NAMEKEYS = { 'Hishtalmut': 'hishtalmut', 'Gemel': 'gemel', 'Investment Account': 'investment' };
+const SEED_ALLOWANCE_NAMEKEYS = { 'Pension': 'pension', 'Kitzbat Zikna': 'kitzbat_zikna' };
+
 const normalizeStoredData = (data) => {
   if (!data || typeof data !== 'object') return data;
   const overrides = data.yearlyExpenseOverrides;
@@ -96,11 +101,25 @@ const normalizeStoredData = (data) => {
     data.yearlyExpenseOverrides = normalized;
   }
   if (Array.isArray(data.assets)) {
-    data.assets = data.assets.map((asset) => (
-      asset && asset.profit === undefined
-        ? { ...asset, profit: asset.balance }
-        : asset
-    ));
+    data.assets = data.assets.map((asset) => {
+      if (!asset) return asset;
+      let next = asset;
+      if (next.profit === undefined) next = { ...next, profit: next.balance };
+      // Backfill nameKey on unmodified seed assets; a renamed asset won't match.
+      if (next.nameKey === undefined && SEED_ASSET_NAMEKEYS[next.name]) {
+        next = { ...next, nameKey: SEED_ASSET_NAMEKEYS[next.name] };
+      }
+      return next;
+    });
+  }
+  if (Array.isArray(data.allowances)) {
+    data.allowances = data.allowances.map((allowance) => {
+      if (!allowance) return allowance;
+      if (allowance.nameKey === undefined && SEED_ALLOWANCE_NAMEKEYS[allowance.name]) {
+        return { ...allowance, nameKey: SEED_ALLOWANCE_NAMEKEYS[allowance.name] };
+      }
+      return allowance;
+    });
   }
   return data;
 };
@@ -287,6 +306,12 @@ const translations = {
     'chart.withdrawalPlusTax': 'Withdrawal + Tax',
     'chart.withdrawalAfterTax': 'Withdrawal (After Tax)',
     'chart.taxPaid': 'Tax Paid',
+    // default seed item names (shown until the user renames the item)
+    'seed.hishtalmut': 'Hishtalmut',
+    'seed.gemel': 'Gemel',
+    'seed.investment': 'Investment Account',
+    'seed.pension': 'Pension',
+    'seed.kitzbat_zikna': 'Kitzbat Zikna',
     // export popup keys
     'export.format': 'Export Format',
     'export.includeSections': 'Include Sections',
@@ -406,6 +431,12 @@ const translations = {
     'chart.withdrawalPlusTax': 'משיכה + מס',
     'chart.withdrawalAfterTax': 'משיכה (אחרי מס)',
     'chart.taxPaid': 'מס ששולם',
+    // default seed item names (shown until the user renames the item)
+    'seed.hishtalmut': 'קרן השתלמות',
+    'seed.gemel': 'קופת גמל',
+    'seed.investment': 'תיק השקעות',
+    'seed.pension': 'פנסיה',
+    'seed.kitzbat_zikna': 'קצבת זקנה',
     // export popup keys
     'export.format': 'פורמט ייצוא',
     'export.includeSections': 'כלול חלקים',
@@ -443,21 +474,29 @@ function FinancialPlanner() {
   const [calculateFI, setCalculateFI] = useState(savedData?.calculateFI ?? false); // FI calculation toggle
 
   const [assets, setAssets] = useState(savedData?.assets || [
-    { id: 1, name: 'Hishtalmut', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
-    { id: 2, name: 'Gemel', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
-    { id: 3, name: 'Investment Account', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 25, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
+    { id: 1, nameKey: 'hishtalmut', name: 'Hishtalmut', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
+    { id: 2, nameKey: 'gemel', name: 'Gemel', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
+    { id: 3, nameKey: 'investment', name: 'Investment Account', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 25, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
   ]);
 
   const [allowances, setAllowances] = useState(savedData?.allowances || [
-    { id: 1001, name: 'Pension',       monthlyIncome: 8000, taxRate: 15, minAge: 67, maxAge: 120 },
-    { id: 1002, name: 'Kitzbat Zikna', monthlyIncome: 3500, taxRate: 0,  minAge: 70, maxAge: 120 },
+    { id: 1001, nameKey: 'pension',       name: 'Pension',       monthlyIncome: 8000, taxRate: 15, minAge: 67, maxAge: 120 },
+    { id: 1002, nameKey: 'kitzbat_zikna', name: 'Kitzbat Zikna', monthlyIncome: 3500, taxRate: 0,  minAge: 70, maxAge: 120 },
   ]);
 
   const addAllowance = () => {
     setAllowances(prev => [...prev, { id: Date.now(), name: 'New Allowance', monthlyIncome: 0, taxRate: 0, minAge: 65, maxAge: 120 }]);
   };
   const updateAllowance = (id, field, value) => {
-    setAllowances(prev => prev.map(a => a.id === id ? { ...a, [field]: value } : a));
+    setAllowances(prev => prev.map(a => {
+      if (a.id !== id) return a;
+      // Renaming to a different value makes it user-named: drop nameKey so it is
+      // shown verbatim and never localized thereafter.
+      if (field === 'name' && value !== a.name) {
+        return { ...a, name: value, nameKey: undefined };
+      }
+      return { ...a, [field]: value };
+    }));
   };
   const deleteAllowance = (id) => {
     setAllowances(prev => prev.filter(a => a.id !== id));
@@ -539,6 +578,13 @@ function FinancialPlanner() {
     [language]
   );
   const i18nValue = React.useMemo(() => ({ language, setLanguage, t, dir }), [language, t, dir]);
+
+  // Resolve an item's display name: a default seed item (with a nameKey) shows
+  // its localized name; a user-named item shows its typed name verbatim.
+  const displayName = React.useCallback(
+    (item) => (item && item.nameKey ? t('seed.' + item.nameKey) : (item ? item.name : '')),
+    [t]
+  );
 
   useEffect(() => {
     document.documentElement.dir = dir;
@@ -654,6 +700,11 @@ function FinancialPlanner() {
         // Profit cannot be negative or exceed balance (cost basis = balance - profit).
         if (field === 'profit') {
           return { ...asset, profit: Math.min(Math.max(value, 0), asset.balance) };
+        }
+        // Renaming to a different value makes it user-named: drop nameKey so it is
+        // shown verbatim and never localized thereafter.
+        if (field === 'name' && value !== asset.name) {
+          return { ...asset, name: value, nameKey: undefined };
         }
         return { ...asset, [field]: value };
       }
@@ -1214,7 +1265,7 @@ function FinancialPlanner() {
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
           >
             {assets.map(asset => (
-              <option key={asset.id} value={asset.id}>{asset.name}</option>
+              <option key={asset.id} value={asset.id}>{displayName(asset)}</option>
             ))}
           </select>
         </div>
@@ -1605,7 +1656,7 @@ function FinancialPlanner() {
                     dataKey={`allowance_${allowance.id}`}
                     stackId="income"
                     fill={COLORS[idx % COLORS.length]}
-                    name={allowance.name}
+                    name={displayName(allowance)}
                     cursor="default"
                     onMouseEnter={() => setHoveredIncome({ type: 'allowance', allowanceId: allowance.id })}
                     onMouseLeave={() => setHoveredIncome(null)}
@@ -2304,13 +2355,13 @@ function FinancialPlanner() {
             <span><span className="inline-block w-8 h-0.5 border-t-2 border-dashed border-indigo-400 mr-1 inline-block align-middle"></span>{t('dashboard.totalAssets')}</span>
             {calculateFI && assets.map((asset) => {
               const color = getAssetColor(asset.id, assets);
-              return <span key={asset.id}><span className="inline-block w-3 h-3 rounded-sm mr-1 opacity-70" style={{backgroundColor: color}}></span>{asset.name}</span>;
+              return <span key={asset.id}><span className="inline-block w-3 h-3 rounded-sm mr-1 opacity-70" style={{backgroundColor: color}}></span>{displayName(asset)}</span>;
             })}
             <span><span className="inline-block w-3 h-3 rounded-sm bg-indigo-500 mr-1 opacity-70"></span>{t('dashboard.laborIncome')}</span>
             {allowances.map((allowance, idx) => {
               // Distinct colors avoiding: blue(Hishtalmut), green(Gemel), orange(Investment), indigo(Labor)
               const allowanceColors = ['#a855f7', '#ec4899', '#06b6d4', '#eab308', '#f97316'];
-              return <span key={allowance.id}><span className="inline-block w-3 h-3 rounded-sm mr-1 opacity-70" style={{backgroundColor: allowanceColors[idx % allowanceColors.length]}}></span>{allowance.name}</span>;
+              return <span key={allowance.id}><span className="inline-block w-3 h-3 rounded-sm mr-1 opacity-70" style={{backgroundColor: allowanceColors[idx % allowanceColors.length]}}></span>{displayName(allowance)}</span>;
             })}
             <span><span className="inline-block w-6 h-0.5 border-t-2 border-red-500 mr-1 inline-block align-middle"></span>{t('dashboard.expenses')}</span>
             <span><span className="inline-block w-6 h-0.5 border-t border-orange-400 mr-1 inline-block align-middle"></span>{t('dashboard.mortgage')}</span>
@@ -2390,7 +2441,7 @@ function FinancialPlanner() {
                     strokeWidth={1}
                     fill={color}
                     fillOpacity={0.6}
-                    name={`${asset.name}`}
+                    name={displayName(asset)}
                     dot={false}
                     connectNulls={true}
                   />
@@ -2428,7 +2479,7 @@ function FinancialPlanner() {
                     strokeWidth={1}
                     fill={color}
                     fillOpacity={0.6}
-                    name={allowance.name}
+                    name={displayName(allowance)}
                     dot={false}
                     connectNulls={true}
                   />
@@ -2512,7 +2563,7 @@ function FinancialPlanner() {
                     dataKey={`${asset.name}_balance`}
                     stroke={color}
                     strokeWidth={2}
-                    name={asset.name}
+                    name={displayName(asset)}
                   />
                 );
               })}
@@ -2771,7 +2822,7 @@ function FinancialPlanner() {
               onClick={() => setEditingId(allowance.id)}
               className="font-semibold text-gray-800 cursor-pointer hover:text-green-600 transition-colors"
             >
-              {allowance.name}
+              {displayName(allowance)}
             </span>
           )}
         </div>
@@ -3144,7 +3195,7 @@ function FinancialPlanner() {
               onClick={() => setEditingId(asset.id)}
               className="font-semibold text-gray-800 cursor-pointer hover:text-purple-600 transition-colors"
             >
-              {asset.name}
+              {displayName(asset)}
             </span>
           )}
         </div>
@@ -3369,7 +3420,7 @@ function FinancialPlanner() {
                     fill={COLORS[idx % COLORS.length]}
                     stroke={COLORS[idx % COLORS.length]}
                     strokeWidth={2}
-                    name={asset.name}
+                    name={displayName(asset)}
                   />
                 );
               })}
