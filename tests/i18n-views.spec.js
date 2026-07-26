@@ -51,3 +51,11 @@ test('Expenses view translates to Hebrew', async ({ page }) => {
   await expect(page.getByText('הוצאות בסיס')).toBeVisible();       // Base Expenses
   await expect(page.getByText('הוצאות לאורך זמן')).toBeVisible();  // Expenses Over Time
 });
+
+test('Dashboard view translates to Hebrew', async ({ page }) => {
+  await open(page, 'Financial Plan');
+  await page.getByTestId('lang-toggle').click();
+  await expect(page.getByText('סקירה פיננסית')).toBeVisible();      // Financial Overview
+  await expect(page.getByText('עצמאות כלכלית')).toBeVisible();      // Financial Independence
+  await expect(page.getByText('יתרות נכסים לאורך זמן')).toBeVisible(); // Asset Balances Over Time
+});
