@@ -317,6 +317,7 @@ const translations = {
     'export.includeSections': 'Include Sections',
     'export.exporting': 'Exporting...',
     'export.export': 'Export',
+    'export.csvError': 'Failed to export to CSV. Please try again.',
     // CSV export keys (self-contained; used only by exportToExcel)
     'csv.title': 'Financial Independence Plan',
     'csv.generated': 'Generated',
@@ -487,6 +488,7 @@ const translations = {
     'export.includeSections': 'כלול חלקים',
     'export.exporting': 'מייצא...',
     'export.export': 'ייצוא',
+    'export.csvError': 'ייצוא ל-CSV נכשל. אנא נסה שוב.',
     // CSV export keys (self-contained; used only by exportToExcel)
     'csv.title': 'תוכנית לעצמאות כלכלית',
     'csv.generated': 'נוצר',
@@ -2126,7 +2128,7 @@ function FinancialPlanner() {
       setShowExportPopup(false);
     } catch (error) {
       console.error('Export to CSV failed:', error);
-      alert('Failed to export to CSV. Please try again.');
+      alert(t('export.csvError'));
       setIsExporting(false);
     }
   };
