@@ -80,6 +80,12 @@ const STORAGE_KEY = 'financial-planner-data';
 // backfill nameKey on data saved before seed-name localization existed.
 const SEED_ASSET_NAMEKEYS = { 'Hishtalmut': 'hishtalmut', 'Gemel': 'gemel', 'Investment Account': 'investment' };
 const SEED_ALLOWANCE_NAMEKEYS = { 'Pension': 'pension', 'Kitzbat Zikna': 'kitzbat_zikna' };
+const SEED_EXPENSE_NAMEKEYS = {
+  'Housing': 'housing', 'Food & Groceries': 'food', 'Bills': 'bills', 'Eating out': 'eating_out',
+  'Transportation': 'transportation', 'Healthcare': 'healthcare', 'Entertainment': 'entertainment',
+  'Vacations': 'vacations', 'Clothing': 'clothing', 'Insurances': 'insurances', 'Children': 'children',
+  'Hobbies': 'hobbies', 'Gifts': 'gifts',
+};
 
 const normalizeStoredData = (data) => {
   if (!data || typeof data !== 'object') return data;
@@ -119,6 +125,16 @@ const normalizeStoredData = (data) => {
         return { ...allowance, nameKey: SEED_ALLOWANCE_NAMEKEYS[allowance.name] };
       }
       return allowance;
+    });
+  }
+  if (Array.isArray(data.baseExpenses)) {
+    data.baseExpenses = data.baseExpenses.map((exp) => {
+      if (!exp) return exp;
+      // Backfill nameKey on unmodified seed categories; a renamed category won't match.
+      if (exp.nameKey === undefined && SEED_EXPENSE_NAMEKEYS[exp.category]) {
+        return { ...exp, nameKey: SEED_EXPENSE_NAMEKEYS[exp.category] };
+      }
+      return exp;
     });
   }
   return data;
@@ -312,6 +328,20 @@ const translations = {
     'seed.investment': 'Investment Account',
     'seed.pension': 'Pension',
     'seed.kitzbat_zikna': 'Kitzbat Zikna',
+    // default seed expense categories
+    'seed.housing': 'Housing',
+    'seed.food': 'Food & Groceries',
+    'seed.bills': 'Bills',
+    'seed.eating_out': 'Eating out',
+    'seed.transportation': 'Transportation',
+    'seed.healthcare': 'Healthcare',
+    'seed.entertainment': 'Entertainment',
+    'seed.vacations': 'Vacations',
+    'seed.clothing': 'Clothing',
+    'seed.insurances': 'Insurances',
+    'seed.children': 'Children',
+    'seed.hobbies': 'Hobbies',
+    'seed.gifts': 'Gifts',
     // export popup keys
     'export.format': 'Export Format',
     'export.includeSections': 'Include Sections',
@@ -483,6 +513,20 @@ const translations = {
     'seed.investment': 'תיק השקעות',
     'seed.pension': 'פנסיה',
     'seed.kitzbat_zikna': 'קצבת זקנה',
+    // default seed expense categories
+    'seed.housing': 'דיור',
+    'seed.food': 'מזון ומצרכים',
+    'seed.bills': 'חשבונות',
+    'seed.eating_out': 'אוכל בחוץ',
+    'seed.transportation': 'תחבורה',
+    'seed.healthcare': 'בריאות',
+    'seed.entertainment': 'בידור',
+    'seed.vacations': 'חופשות',
+    'seed.clothing': 'ביגוד',
+    'seed.insurances': 'ביטוחים',
+    'seed.children': 'ילדים',
+    'seed.hobbies': 'תחביבים',
+    'seed.gifts': 'מתנות',
     // export popup keys
     'export.format': 'פורמט ייצוא',
     'export.includeSections': 'כלול חלקים',
@@ -632,19 +676,19 @@ function FinancialPlanner() {
   };
 
   const [baseExpenses, setBaseExpenses] = useState(savedData?.baseExpenses || [
-    { id: 1,  category: 'Housing',         monthlyAmount: 7000, growthRate: 0, min: 0, max: 20000 },
-    { id: 2,  category: 'Food & Groceries', monthlyAmount: 2000, growthRate: 0, min: 0, max: 10000 },
-    { id: 3,  category: 'Bills',            monthlyAmount: 1000, growthRate: 0, min: 0, max: 10000 },
-    { id: 4,  category: 'Eating out',       monthlyAmount: 1000, growthRate: 0, min: 0, max: 10000 },
-    { id: 5,  category: 'Transportation',   monthlyAmount: 1200, growthRate: 0, min: 0, max: 10000 },
-    { id: 6,  category: 'Healthcare',       monthlyAmount: 600,  growthRate: 0, min: 0, max: 10000 },
-    { id: 7,  category: 'Entertainment',    monthlyAmount: 100,  growthRate: 0, min: 0, max: 5000  },
-    { id: 8,  category: 'Vacations',        monthlyAmount: 1000, growthRate: 0, min: 0, max: 15000 },
-    { id: 9,  category: 'Clothing',         monthlyAmount: 500,  growthRate: 0, min: 0, max: 5000  },
-    { id: 10, category: 'Insurances',       monthlyAmount: 500,  growthRate: 0, min: 0, max: 10000 },
-    { id: 11, category: 'Children',         monthlyAmount: 2000, growthRate: 0, min: 0, max: 15000 },
-    { id: 12, category: 'Hobbies',          monthlyAmount: 600,  growthRate: 0, min: 0, max: 5000  },
-    { id: 13, category: 'Gifts',            monthlyAmount: 400,  growthRate: 0, min: 0, max: 5000  },
+    { id: 1,  nameKey: 'housing',        category: 'Housing',         monthlyAmount: 7000, growthRate: 0, min: 0, max: 20000 },
+    { id: 2,  nameKey: 'food',           category: 'Food & Groceries', monthlyAmount: 2000, growthRate: 0, min: 0, max: 10000 },
+    { id: 3,  nameKey: 'bills',          category: 'Bills',            monthlyAmount: 1000, growthRate: 0, min: 0, max: 10000 },
+    { id: 4,  nameKey: 'eating_out',     category: 'Eating out',       monthlyAmount: 1000, growthRate: 0, min: 0, max: 10000 },
+    { id: 5,  nameKey: 'transportation', category: 'Transportation',   monthlyAmount: 1200, growthRate: 0, min: 0, max: 10000 },
+    { id: 6,  nameKey: 'healthcare',     category: 'Healthcare',       monthlyAmount: 600,  growthRate: 0, min: 0, max: 10000 },
+    { id: 7,  nameKey: 'entertainment',  category: 'Entertainment',    monthlyAmount: 100,  growthRate: 0, min: 0, max: 5000  },
+    { id: 8,  nameKey: 'vacations',      category: 'Vacations',        monthlyAmount: 1000, growthRate: 0, min: 0, max: 15000 },
+    { id: 9,  nameKey: 'clothing',       category: 'Clothing',         monthlyAmount: 500,  growthRate: 0, min: 0, max: 5000  },
+    { id: 10, nameKey: 'insurances',     category: 'Insurances',       monthlyAmount: 500,  growthRate: 0, min: 0, max: 10000 },
+    { id: 11, nameKey: 'children',       category: 'Children',         monthlyAmount: 2000, growthRate: 0, min: 0, max: 15000 },
+    { id: 12, nameKey: 'hobbies',        category: 'Hobbies',          monthlyAmount: 600,  growthRate: 0, min: 0, max: 5000  },
+    { id: 13, nameKey: 'gifts',          category: 'Gifts',            monthlyAmount: 400,  growthRate: 0, min: 0, max: 5000  },
   ]);
 
   const [yearlyExpenseOverrides, setYearlyExpenseOverrides] = useState(savedData?.yearlyExpenseOverrides || {});
@@ -675,6 +719,12 @@ function FinancialPlanner() {
   // its localized name; a user-named item shows its typed name verbatim.
   const displayName = React.useCallback(
     (item) => (item && item.nameKey ? t('seed.' + item.nameKey) : (item ? item.name : '')),
+    [t]
+  );
+
+  // Same as displayName but for expense items, whose display field is `category`.
+  const displayCategory = React.useCallback(
+    (exp) => (exp && exp.nameKey ? t('seed.' + exp.nameKey) : (exp ? exp.category : '')),
     [t]
   );
 
@@ -722,9 +772,15 @@ function FinancialPlanner() {
   };
 
   const updateBaseExpense = (id, field, value) => {
-    setBaseExpenses(prev => prev.map(exp => 
-      exp.id === id ? { ...exp, [field]: value } : exp
-    ));
+    setBaseExpenses(prev => prev.map(exp => {
+      if (exp.id !== id) return exp;
+      // Renaming to a different value makes it user-named: drop nameKey so it is
+      // shown verbatim and never localized thereafter.
+      if (field === 'category' && value !== exp.category) {
+        return { ...exp, category: value, nameKey: undefined };
+      }
+      return { ...exp, [field]: value };
+    }));
   };
 
   const deleteExpense = (id) => {
@@ -2059,7 +2115,7 @@ function FinancialPlanner() {
         csvContent += `=== ${t('csv.sectionExpenses')} ===\n`;
         csvContent += `${t('csv.category')},${t('csv.monthlyAmount')},${t('csv.annualAmount')},${t('csv.growthRate')}\n`;
         baseExpenses.forEach(e => {
-          csvContent += `${e.category},${e.monthlyAmount},${e.monthlyAmount * 12},${e.growthRate}\n`;
+          csvContent += `${displayCategory(e)},${e.monthlyAmount},${e.monthlyAmount * 12},${e.growthRate}\n`;
         });
         csvContent += `${t('csv.total')},${baseExpenses.reduce((s, e) => s + e.monthlyAmount, 0)},${baseExpenses.reduce((s, e) => s + e.monthlyAmount * 12, 0)},\n\n`;
       }
@@ -3786,7 +3842,7 @@ function FinancialPlanner() {
                         onClick={() => setEditingCategoryId(expense.id)}
                         className="font-semibold text-gray-800 cursor-pointer hover:text-blue-600 transition-colors"
                       >
-                        {expense.category}
+                        {displayCategory(expense)}
                       </span>
                     )}
                   </div>
@@ -3924,16 +3980,16 @@ function FinancialPlanner() {
                     dataKey={`expense_${expense.id}`}
                     stackId="expenses"
                     fill={COLORS[idx % COLORS.length]}
-                    name={expense.category}
+                    name={displayCategory(expense)}
                     cursor="pointer"
-                    onMouseEnter={() => setHoveredSegment({ expenseId: expense.id, categoryName: expense.category })}
+                    onMouseEnter={() => setHoveredSegment({ expenseId: expense.id, categoryName: displayCategory(expense) })}
                     onMouseLeave={() => setHoveredSegment(null)}
                     onClick={(data) => {
                       if (data && data.year) {
                         setEditPopup({
                           year: data.year,
                           expenseId: expense.id,
-                          categoryName: expense.category
+                          categoryName: displayCategory(expense)
                         });
                       }
                     }}
