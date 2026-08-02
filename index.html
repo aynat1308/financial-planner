@@ -999,6 +999,12 @@ function FinancialPlanner() {
       }
 
       // Mirror the Pass 2 surplus contribution so the FI year reflects saving.
+      // Known FI-estimate caveats (pre-existing two-pass engine structure, not
+      // introduced here): (1) accumulation labor here is initialParams.currentLaborIncome,
+      // whereas Pass 2 uses the salaries[] sum - keep those inputs in agreement;
+      // (2) the candidate/transition year is also re-simulated by the inner loop
+      // below, so a large surplus can read the FI year up to ~1 year optimistic.
+      // Both are FI-search refinements tracked for a separate change.
       const surplusWithCurrent = Math.max(0, testCurrentLabor + testAllowanceIncome - testTotalObligations);
       if (surplusWithCurrent > 0) {
         const rIdx = testBalances.findIndex(a => a.receivesSurplus);

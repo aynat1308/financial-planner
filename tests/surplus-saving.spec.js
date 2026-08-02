@@ -127,4 +127,13 @@ test('the Invested column is translated (comma-free) in the Hebrew CSV', async (
   await page.getByTestId('lang-toggle').click();
   const csv = await downloadCsv(page);
   expect(csv).toContain('הושקע'); // Hebrew for "Invested"
+
+  // The Hebrew header value must be comma-free (comma is the CSV delimiter):
+  // the projection header row should split into exactly 9 columns, with the
+  // new "Invested" column as the last one.
+  const header = csv.split('\n').find(line => line.startsWith('שנה,'));
+  expect(header).toBeDefined();
+  const cols = header.split(',');
+  expect(cols).toHaveLength(9);
+  expect(cols[cols.length - 1]).toBe('הושקע');
 });
