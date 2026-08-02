@@ -115,6 +115,8 @@ const normalizeStoredData = (data) => {
       if (next.nameKey === undefined && SEED_ASSET_NAMEKEYS[next.name]) {
         next = { ...next, nameKey: SEED_ASSET_NAMEKEYS[next.name] };
       }
+      // Backfill the surplus-recipient flag for data saved before the feature.
+      if (next.receivesSurplus === undefined) next = { ...next, receivesSurplus: false };
       return next;
     });
   }
@@ -270,6 +272,7 @@ const translations = {
     'assets.accounts': 'Accounts',
     'assets.totalAssets': 'Total Assets',
     'assets.overTime': 'Assets Over Time',
+    'assets.investSurplusInto': 'Invest annual surplus into',
     'assets.balance': 'Balance (₪)',
     'assets.profit': 'Profit (₪)',
     'assets.return': 'Return (%)',
@@ -303,6 +306,7 @@ const translations = {
     'dashboard.fiCalculated': 'FI Calculated',
     'dashboard.calcFI': 'Calc FI',
     'dashboard.totalWealth': 'Total Wealth',
+    'dashboard.invested': 'Invested',
     'dashboard.financialIndependence': 'Financial Independence',
     'dashboard.notCalculated': 'Not calculated',
     'dashboard.notReached': 'Not reached',
@@ -390,6 +394,7 @@ const translations = {
     'csv.withdrawals': 'Withdrawals',
     'csv.endBalance': 'End Balance',
     'csv.reachedFI': 'Reached FI',
+    'csv.invested': 'Invested',
     'csv.none': 'None',
     'csv.yes': 'Yes',
     'csv.no': 'No',
@@ -455,6 +460,7 @@ const translations = {
     'assets.accounts': 'חשבונות',
     'assets.totalAssets': 'סך נכסים',
     'assets.overTime': 'נכסים לאורך זמן',
+    'assets.investSurplusInto': 'השקעת עודף שנתי בחשבון',
     'assets.balance': 'יתרה (₪)',
     'assets.profit': 'רווח (₪)',
     'assets.return': 'תשואה (%)',
@@ -488,6 +494,7 @@ const translations = {
     'dashboard.fiCalculated': 'עצמאות מחושבת',
     'dashboard.calcFI': 'חשב עצמאות',
     'dashboard.totalWealth': 'סך הון',
+    'dashboard.invested': 'הושקע',
     'dashboard.financialIndependence': 'עצמאות כלכלית',
     'dashboard.notCalculated': 'לא מחושב',
     'dashboard.notReached': 'לא הושג',
@@ -575,6 +582,7 @@ const translations = {
     'csv.withdrawals': 'משיכות',
     'csv.endBalance': 'יתרת סיום',
     'csv.reachedFI': 'הגיע לעצמאות',
+    'csv.invested': 'הושקע',
     'csv.none': 'ללא',
     'csv.yes': 'כן',
     'csv.no': 'לא',
@@ -610,9 +618,9 @@ function FinancialPlanner() {
   const [calculateFI, setCalculateFI] = useState(savedData?.calculateFI ?? false); // FI calculation toggle
 
   const [assets, setAssets] = useState(savedData?.assets || [
-    { id: 1, nameKey: 'hishtalmut', name: 'Hishtalmut', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
-    { id: 2, nameKey: 'gemel', name: 'Gemel', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
-    { id: 3, nameKey: 'investment', name: 'Investment Account', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 25, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000 },
+    { id: 1, nameKey: 'hishtalmut', name: 'Hishtalmut', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000, receivesSurplus: false },
+    { id: 2, nameKey: 'gemel', name: 'Gemel', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 0, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000, receivesSurplus: false },
+    { id: 3, nameKey: 'investment', name: 'Investment Account', balance: 100000, initialBalance: 100000, annualReturn: 7, taxRate: 25, accessible: true, withdrawalAge: 0, withdrawLimit: null, profit: 100000, receivesSurplus: false },
   ]);
 
   const [allowances, setAllowances] = useState(savedData?.allowances || [
@@ -834,6 +842,7 @@ function FinancialPlanner() {
       withdrawalAge: 0,
       withdrawLimit: null,
       profit: 0,
+      receivesSurplus: false,
     }]);
   };
 
@@ -862,6 +871,12 @@ function FinancialPlanner() {
 
   const deleteAsset = (id) => {
     setAssets(prev => prev.filter(asset => asset.id !== id));
+  };
+
+  // Designate the single asset that receives auto-invested annual surplus.
+  // Radio semantics: exactly one asset (or none, when id is null) is flagged.
+  const setSurplusRecipient = (id) => {
+    setAssets(prev => prev.map(asset => ({ ...asset, receivesSurplus: asset.id === id })));
   };
 
   const calculateOptimalWithdrawal = (yearlyShortfall, availableAssets, age) => {
@@ -982,7 +997,20 @@ function FinancialPlanner() {
           }
         }
       }
-      
+
+      // Mirror the Pass 2 surplus contribution so the FI year reflects saving.
+      // Known FI-estimate caveats (pre-existing two-pass engine structure, not
+      // introduced here): (1) accumulation labor here is initialParams.currentLaborIncome,
+      // whereas Pass 2 uses the salaries[] sum - keep those inputs in agreement;
+      // (2) the candidate/transition year is also re-simulated by the inner loop
+      // below, so a large surplus can read the FI year up to ~1 year optimistic.
+      // Both are FI-search refinements tracked for a separate change.
+      const surplusWithCurrent = Math.max(0, testCurrentLabor + testAllowanceIncome - testTotalObligations);
+      if (surplusWithCurrent > 0) {
+        const rIdx = testBalances.findIndex(a => a.receivesSurplus);
+        if (rIdx !== -1) testBalances[rIdx].balance += surplusWithCurrent;
+      }
+
       // Now check if from THIS year forward, we can sustain with target labor + withdrawals
       let canSustainFromHere = true;
       let simulatedBalances = testBalances.map(a => ({ ...a }));
@@ -1040,7 +1068,14 @@ function FinancialPlanner() {
             }
           }
         }
-        
+
+        // Mirror the Pass 2 surplus contribution (target-labor phase).
+        const futureSurplus = Math.max(0, targetNetLabor + futureAllowanceIncome - futureTotalObligations);
+        if (futureSurplus > 0) {
+          const rIdx = simulatedBalances.findIndex(a => a.receivesSurplus);
+          if (rIdx !== -1) simulatedBalances[rIdx].balance += futureSurplus;
+        }
+
         if (futureOffset < timeHorizon) {
           simulatedBalances = simulatedBalances.map(asset => {
             const grown = applyGrowth(asset.balance, asset.profit, asset.annualReturn);
@@ -1256,6 +1291,21 @@ function FinancialPlanner() {
         }
       }
       
+      // Auto-invest any surplus (income beyond obligations) into the chosen asset.
+      // Withdrawals only ever cover a shortfall, so a surplus year never also has a
+      // withdrawal - the two paths are mutually exclusive. Add to balance only (NOT
+      // profit): contributed money is principal, not an unrealized gain, so it must
+      // not be taxed as gain on a later withdrawal.
+      let surplusSaved = 0;
+      const surplus = Math.max(0, actualLaborIncome + annualAllowanceIncome - totalObligations);
+      if (surplus > 0) {
+        const recipientIdx = assetBalances.findIndex(a => a.receivesSurplus);
+        if (recipientIdx !== -1) {
+          assetBalances[recipientIdx].balance += surplus;
+          surplusSaved = surplus;
+        }
+      }
+
       const totalWealth = assetBalances.reduce((sum, a) => sum + a.balance, 0);
 
       const dataPoint = {
@@ -1272,6 +1322,7 @@ function FinancialPlanner() {
         laborIncome: Math.round(actualLaborIncome),
         allowanceIncome: Math.round(annualAllowanceIncome),
         totalIncome: Math.round(assetWithdrawalTotal + actualLaborIncome + annualAllowanceIncome),
+        surplusSaved: Math.round(surplusSaved),
         totalWealth: Math.round(totalWealth),
         totalTaxes: Math.round(capitalGainsTax), // Only capital gains tax now
         laborTax: 0, // No labor tax tracking
@@ -2163,9 +2214,9 @@ function FinancialPlanner() {
       // Projection
       if (selections.dashboard && projectionData.length > 0) {
         csvContent += `=== ${t('csv.sectionProjection')} ===\n`;
-        csvContent += `${t('csv.year')},${t('csv.age')},${t('csv.totalAssets')},${t('csv.totalIncome')},${t('csv.totalExpenses')},${t('csv.withdrawals')},${t('csv.endBalance')},${t('csv.reachedFI')}\n`;
+        csvContent += `${t('csv.year')},${t('csv.age')},${t('csv.totalAssets')},${t('csv.totalIncome')},${t('csv.totalExpenses')},${t('csv.withdrawals')},${t('csv.endBalance')},${t('csv.reachedFI')},${t('csv.invested')}\n`;
         projectionData.forEach(d => {
-          csvContent += `${d.year},${d.age},${Math.round(d.totalAssets)},${Math.round(d.totalIncome)},${Math.round(d.totalExpenses)},${Math.round(d.totalWithdrawals)},${Math.round(d.endBalance)},${d.reachedFI ? t('csv.yes') : t('csv.no')}\n`;
+          csvContent += `${d.year},${d.age},${Math.round(d.totalAssets)},${Math.round(d.totalIncome)},${Math.round(d.totalExpenses)},${Math.round(d.totalWithdrawals)},${Math.round(d.endBalance)},${d.reachedFI ? t('csv.yes') : t('csv.no')},${Math.round(d.surplusSaved || 0)}\n`;
         });
       }
       
@@ -2558,6 +2609,11 @@ function FinancialPlanner() {
                           {item.name}: {formatCurrency(item.value)}
                         </div>
                       ))}
+                      {payload[0]?.payload?.surplusSaved > 0 && (
+                        <div style={{ color: '#059669', marginTop: 2 }}>
+                          {t('dashboard.invested')}: {formatCurrency(payload[0].payload.surplusSaved)}
+                        </div>
+                      )}
                     </div>
                   );
                 }}
@@ -3508,8 +3564,25 @@ function FinancialPlanner() {
         </span>
       </div>
     </div>
+
+    {/* Auto-invest surplus: pick the single asset that receives each year's
+        income-minus-expenses surplus. "None" leaves the projection unchanged. */}
+    <div className="mt-4 pt-4 border-t border-gray-200 px-3 flex items-center gap-3 flex-wrap">
+      <label className="text-sm font-medium text-gray-700">{t('assets.investSurplusInto')}</label>
+      <select
+        data-testid="surplus-recipient-select"
+        value={assets.find(a => a.receivesSurplus)?.id ?? ''}
+        onChange={(e) => setSurplusRecipient(e.target.value === '' ? null : Number(e.target.value))}
+        className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+      >
+        <option value="">{t('common.none')}</option>
+        {assets.map(a => (
+          <option key={a.id} value={a.id}>{displayName(a)}</option>
+        ))}
+      </select>
+    </div>
   </div>
-  
+
         {/* Assets Over Time Chart */}
         <div className="bg-white p-6 rounded-lg border border-gray-200">
           <h3 className="text-xl font-semibold mb-4 text-gray-800">{t('assets.overTime')}</h3>

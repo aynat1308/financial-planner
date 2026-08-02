@@ -13,7 +13,9 @@ test('legacy asset without profit migrates to profit === balance', async ({ page
   }, KEY);
   await page.reload();
   await page.getByRole('button', { name: 'Assets' }).click();
-  await expect(page.getByText('LegacyAcct')).toBeVisible();
+  // .first(): the name also appears as an <option> in the surplus-recipient
+  // dropdown; the table row renders first.
+  await expect(page.getByText('LegacyAcct').first()).toBeVisible();
 
   // The auto-save effect (index.html:806-824) re-persists migrated state on mount;
   // profit should have defaulted to balance.

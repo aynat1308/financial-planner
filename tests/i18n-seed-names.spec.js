@@ -33,11 +33,11 @@ const fullAsset = (over) => ({
 
 test('fresh seed asset name localizes to Hebrew and back', async ({ page }) => {
   await openFresh(page, 'Assets');
-  await expect(page.getByText('Hishtalmut')).toBeVisible();          // English seed
+  await expect(page.getByText('Hishtalmut').first()).toBeVisible();          // English seed
   await toHebrew(page);
-  await expect(page.getByText('קרן השתלמות')).toBeVisible();          // Hebrew seed
+  await expect(page.getByText('קרן השתלמות').first()).toBeVisible();          // Hebrew seed
   await page.getByTestId('lang-toggle').click();                     // back to English
-  await expect(page.getByText('Hishtalmut')).toBeVisible();
+  await expect(page.getByText('Hishtalmut').first()).toBeVisible();
 });
 
 test('fresh seed allowance name localizes to Hebrew', async ({ page }) => {
@@ -50,26 +50,26 @@ test('fresh seed allowance name localizes to Hebrew', async ({ page }) => {
 test('migration backfills nameKey on a seed-named stored asset so it localizes', async ({ page }) => {
   // Returning user whose stored asset is the default 'Hishtalmut' but has no nameKey yet.
   await openWithData(page, { assets: [fullAsset({ name: 'Hishtalmut' })] }, 'Assets');
-  await expect(page.getByText('Hishtalmut')).toBeVisible();
+  await expect(page.getByText('Hishtalmut').first()).toBeVisible();
   await toHebrew(page);
-  await expect(page.getByText('קרן השתלמות')).toBeVisible();
+  await expect(page.getByText('קרן השתלמות').first()).toBeVisible();
 });
 
 test('a user-named asset is never translated (no nameKey backfill)', async ({ page }) => {
   await openWithData(page, { assets: [fullAsset({ name: 'MyCustomFund' })] }, 'Assets');
-  await expect(page.getByText('MyCustomFund')).toBeVisible();
+  await expect(page.getByText('MyCustomFund').first()).toBeVisible();
   await toHebrew(page);
-  await expect(page.getByText('MyCustomFund')).toBeVisible();        // verbatim, unchanged
+  await expect(page.getByText('MyCustomFund').first()).toBeVisible();        // verbatim, unchanged
   await expect(page.getByText('קרן השתלמות')).toHaveCount(0);        // not localized
 });
 
 test('renaming a seed asset clears its nameKey so it stays verbatim', async ({ page }) => {
   await openFresh(page, 'Assets');
-  await page.getByText('Hishtalmut').click();                        // enter edit mode
+  await page.getByText('Hishtalmut').first().click();                // enter edit mode
   await page.locator('input[class*="border-purple-500"]').fill('MyFund');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('MyFund')).toBeVisible();
+  await expect(page.getByText('MyFund').first()).toBeVisible();
   await toHebrew(page);
-  await expect(page.getByText('MyFund')).toBeVisible();              // typed name kept
+  await expect(page.getByText('MyFund').first()).toBeVisible();      // typed name kept
   await expect(page.getByText('קרן השתלמות')).toHaveCount(0);        // no longer a localized seed
 });
