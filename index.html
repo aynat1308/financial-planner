@@ -945,14 +945,27 @@ function FinancialPlanner() {
         const grown = applyGrowth(asset.balance, asset.profit, asset.annualReturn);
         return { ...asset, balance: grown.balance, profit: grown.profit };
       });
-      
-      // Before checking if we can reach FI from here, simulate what happens with labor income
-      const growthMultiplier = Math.pow(1 + initialParams.laborIncomeGrowth / 100, testYearOffset);
+
+      // Candidate year Y is the FIRST retirement year: snapshot the retirement sim
+      // now, after growth but BEFORE this year's working-income withdrawal/surplus.
+      // Those belong to the accumulation trajectory carried forward in testBalances
+      // for later candidate years, and must not leak into candidate Y's own sim.
+      let simulatedBalances = testBalances.map(a => ({ ...a }));
+
+      // Accumulation labor for the FI search: read the salaries[] table exactly like
+      // Pass 2 (per-salary growth + age gating) so the FI year and the chart agree.
+      // A year override, when present, still wins (same precedence as Pass 2).
       let testCurrentLabor;
       if (yearlyLaborIncomeOverrides[testCurrentYear] !== undefined) {
         testCurrentLabor = yearlyLaborIncomeOverrides[testCurrentYear] * 12; // Override is monthly, multiply by 12
       } else {
-        testCurrentLabor = initialParams.currentLaborIncome * growthMultiplier * 12; // Already net
+        testCurrentLabor = 0;
+        salaries.forEach(salary => {
+          if (testAge >= salary.minAge && testAge <= salary.maxAge) {
+            const gm = Math.pow(1 + salary.growthRate / 100, testYearOffset);
+            testCurrentLabor += salary.monthlyIncome * gm * 12; // Already net
+          }
+        });
       }
       
       const testExpenses = getExpensesForYear(testCurrentYear);
@@ -999,12 +1012,8 @@ function FinancialPlanner() {
       }
 
       // Mirror the Pass 2 surplus contribution so the FI year reflects saving.
-      // Known FI-estimate caveats (pre-existing two-pass engine structure, not
-      // introduced here): (1) accumulation labor here is initialParams.currentLaborIncome,
-      // whereas Pass 2 uses the salaries[] sum - keep those inputs in agreement;
-      // (2) the candidate/transition year is also re-simulated by the inner loop
-      // below, so a large surplus can read the FI year up to ~1 year optimistic.
-      // Both are FI-search refinements tracked for a separate change.
+      // This mutates testBalances (the accumulation trajectory for later candidate
+      // years); simulatedBalances was already snapshotted above, so it is unaffected.
       const surplusWithCurrent = Math.max(0, testCurrentLabor + testAllowanceIncome - testTotalObligations);
       if (surplusWithCurrent > 0) {
         const rIdx = testBalances.findIndex(a => a.receivesSurplus);
@@ -1012,9 +1021,9 @@ function FinancialPlanner() {
       }
 
       // Now check if from THIS year forward, we can sustain with target labor + withdrawals
+      // (simulatedBalances was snapshotted above, before this year's working income).
       let canSustainFromHere = true;
-      let simulatedBalances = testBalances.map(a => ({ ...a }));
-      
+
       for (let futureOffset = testYearOffset; futureOffset <= timeHorizon; futureOffset++) {
         const futureYear = initialParams.currentYear + futureOffset;
         const futureAge = currentAge + futureOffset;
@@ -1529,11 +1538,17 @@ function FinancialPlanner() {
     );
   };
 
-  const LaborIncomeEditPopup = ({ editLaborPopup, setEditLaborPopup, yearlyLaborIncomeOverrides, setYearlyLaborIncomeOverrides, formatCurrency, refreshChart, currentLaborIncome, laborIncomeGrowth, currentYear }) => {
-    // Calculate what the value should be for this year
+  const LaborIncomeEditPopup = ({ editLaborPopup, setEditLaborPopup, yearlyLaborIncomeOverrides, setYearlyLaborIncomeOverrides, formatCurrency, refreshChart, salaries, currentAge, currentYear }) => {
+    // Suggested default = the salaries-based monthly labor for this year (the single
+    // source of truth), age-gated per salary - matching the projection engine.
     const yearOffset = editLaborPopup.year - currentYear;
-    const baseValue = yearlyLaborIncomeOverrides[editLaborPopup.year] || 
-                     Math.round(currentLaborIncome * Math.pow(1 + laborIncomeGrowth / 100, yearOffset));
+    const ageThatYear = currentAge + yearOffset;
+    const salariesMonthly = salaries.reduce((sum, s) => (
+      ageThatYear >= s.minAge && ageThatYear <= s.maxAge
+        ? sum + s.monthlyIncome * Math.pow(1 + s.growthRate / 100, yearOffset)
+        : sum
+    ), 0);
+    const baseValue = yearlyLaborIncomeOverrides[editLaborPopup.year] || Math.round(salariesMonthly);
     
     const [localValue, setLocalValue] = React.useState(String(baseValue));
 
@@ -1875,8 +1890,8 @@ function FinancialPlanner() {
             setYearlyLaborIncomeOverrides={setYearlyLaborIncomeOverrides}
             formatCurrency={formatCurrency}
             refreshChart={() => setChartKey(prev => prev + 1)}
-            currentLaborIncome={initialParams.currentLaborIncome}
-            laborIncomeGrowth={initialParams.laborIncomeGrowth}
+            salaries={salaries}
+            currentAge={currentAge}
             currentYear={initialParams.currentYear}
           />
         )}
