@@ -2216,7 +2216,7 @@ function FinancialPlanner() {
         csvContent += `=== ${t('csv.sectionProjection')} ===\n`;
         csvContent += `${t('csv.year')},${t('csv.age')},${t('csv.totalAssets')},${t('csv.totalIncome')},${t('csv.totalExpenses')},${t('csv.withdrawals')},${t('csv.endBalance')},${t('csv.reachedFI')},${t('csv.invested')}\n`;
         projectionData.forEach(d => {
-          csvContent += `${d.year},${d.age},${Math.round(d.totalAssets)},${Math.round(d.totalIncome)},${Math.round(d.totalExpenses)},${Math.round(d.totalWithdrawals)},${Math.round(d.endBalance)},${d.reachedFI ? t('csv.yes') : t('csv.no')},${Math.round(d.surplusSaved || 0)}\n`;
+          csvContent += `${d.year},${d.age},${Math.round(d.totalWealth)},${Math.round(d.totalIncome)},${Math.round(d.expenses)},${Math.round(d.assetIncome)},${Math.round(d.totalWealth)},${d.reachedFI ? t('csv.yes') : t('csv.no')},${Math.round(d.surplusSaved || 0)}\n`;
         });
       }
       
