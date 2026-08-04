@@ -58,6 +58,8 @@ test('Dashboard view translates to Hebrew', async ({ page }) => {
   await expect(page.getByText('סקירה פיננסית')).toBeVisible();      // Financial Overview
   await expect(page.getByText('עצמאות כלכלית')).toBeVisible();      // Financial Independence
   await expect(page.getByText('יתרות נכסים לאורך זמן')).toBeVisible(); // Asset Balances Over Time
+  await expect(page.getByText('אסטרטגיית משיכה')).toBeVisible();       // Withdrawal Strategy (AssetDetailChart)
+  await expect(page.getByText('Withdrawal Strategy')).toHaveCount(0);   // no English leak
 });
 
 test('Export dialog translates to Hebrew', async ({ page }) => {
