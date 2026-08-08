@@ -325,6 +325,7 @@ const translations = {
     'chart.balance': 'Balance',
     'chart.withdrawalPlusTax': 'Withdrawal + Tax',
     'chart.withdrawalAfterTax': 'Withdrawal (After Tax)',
+    'chart.withdrawalStrategy': 'Withdrawal Strategy',
     'chart.taxPaid': 'Tax Paid',
     // default seed item names (shown until the user renames the item)
     'seed.hishtalmut': 'Hishtalmut',
@@ -513,6 +514,7 @@ const translations = {
     'chart.balance': 'יתרה',
     'chart.withdrawalPlusTax': 'משיכה + מס',
     'chart.withdrawalAfterTax': 'משיכה (אחרי מס)',
+    'chart.withdrawalStrategy': 'אסטרטגיית משיכה',
     'chart.taxPaid': 'מס ששולם',
     // default seed item names (shown until the user renames the item)
     'seed.hishtalmut': 'קרן השתלמות',
@@ -1466,7 +1468,7 @@ function FinancialPlanner() {
     return (
       <div className="bg-white p-6 rounded-lg border border-gray-200">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-800">Withdrawal Strategy</h3>
+          <h3 className="text-lg font-semibold text-gray-800">{t('chart.withdrawalStrategy')}</h3>
           <select
             value={selectedAssetId}
             onChange={(e) => setSelectedAssetId(parseInt(e.target.value))}
